@@ -72,7 +72,7 @@ test('renders empty state and three bar panels with one bar per day', ()=>{
   delete globalThis.document;
 });
 
-for(const file of ['hipertrofia-avancado.html','metodo-usa2x.html']){
+for(const file of ['hipertrofia-avancado.html','metodo-usa2x.html','hipertrofia-5-dias.html']){
   test(`${file}: persistent history, cardio exclusion and exercise deletion`, async ()=>{
     const html = fs.readFileSync(path.join(__dirname,'../treinos',file),'utf8');
     for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(match[1]);
