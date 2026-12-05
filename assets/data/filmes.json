@@ -70,5 +70,17 @@
     ],
     "date": "20/09/2026",
     "id": "obsessao"
+  },
+    {
+    "title": "Protegendo Estrelas",
+    "sinopse": "Uma guarda-costas pragmática tem que proteger um ator de Hollywood durante as festas de fim de ano, mas o clima esquenta, segredos vêm à tona e o Natal fica bem mais complicado.",
+    "img": "https://image.tmdb.org/t/p/w500/lcjabMgrRfWGs81vq9vGK0tERDo.jpg",
+    "rating": 5.5,
+    "tags": [
+      "#Romance",
+      "#Comédia"
+    ],
+    "date": "30/11/2026",
+    "id": "protegendo-estrelas"
   }
 ]
