@@ -42,8 +42,8 @@
       ['Glúteos', /abdutora|elevacao de quadril|elevacao pelvica/],
       ['Posteriores de coxa', /flexora|stiff|terra/],
       ['Quadríceps', /extensora|agachamento|hack|leg|recuo/],
-      ['Peito', /supino|voador|peck deck|cross over|crucifixo|flexao/],
-      ['Costas', /remada|puxada|pulldown|barra fixa|graviton/]
+      ['Peito', /supino|voador|peck deck|cross ?over|crucifixo|flexao/],
+      ['Costas', /remada|puxada|pulldown|barra fixa|graviton|encolhimento|pullover/]
     ];
     return rules.find(([,pattern])=>pattern.test(text))?.[0] || 'Outros / sem grupo';
   }
