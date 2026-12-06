@@ -434,29 +434,57 @@ async function initCategoryPage(jsonPath, gridSelector, filtersSelector, categor
 async function initHomePage(categorias, containerSelector) {
     const container = document.querySelector(containerSelector);
     container.innerHTML = '<p class="loading-state">Carregando...</p>';
-    const blocos = [];
+    const linhas = [];
+    let favorito = null;
+    const esc = t => String(t == null ? "" : t);
+    const nota = r => (r !== undefined && r !== null && r !== "") ? `<span class="home-score">${esc(r).replace(".", ",")}</span>` : "";
 
     for (const cat of categorias) {
         try {
             const items = await loadItems(`assets/data/${cat.file}`);
             if (items.length === 0) continue;
-
-            const maisRecente = items[0];
-            blocos.push(`
-                <div class="home-item">
-                    <h2>${cat.label}</h2>
-                    <a class="home-card-link" href="${cat.link}" aria-label="Ver todos os itens em ${cat.label}">
-                        ${cardHTML(maisRecente, { showBadge: true, badgeLabel: cat.badge })}
-                    </a>
-                </div>`);
+            const recente = items[0];
+            // Livro favorito: marque "favorito": true no livros.json. Sem marcação, usa o mais recente.
+            if (cat.file === "livros.json") favorito = { item: items.find(i => i.favorito === true) || recente, cat };
+            const ano = anoDoItem(recente);
+            const tipo = cat.badge.charAt(0).toUpperCase() + cat.badge.slice(1) + (recente.platform ? ` no ${recente.platform}` : "") + (ano ? `, ${ano}` : "");
+            const href = recente.link || (recente.id ? `detalhe.html?cat=${cat.file.replace(".json", "")}&id=${recente.id}` : cat.link);
+            linhas.push(`
+                <li class="home-entry">
+                    <a class="home-entry-cover" href="${href}"><img src="${recente.img || ""}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"></a>
+                    <div class="home-entry-text">
+                        <p class="home-kind">${tipo}</p>
+                        <h3><a href="${href}">${recente.title}</a></h3>
+                        <p class="home-line">${recente.sinopse || ""}</p>
+                    </div>
+                    ${nota(recente.rating)}
+                </li>`);
         } catch (err) {
             console.error(`Erro ao carregar ${cat.file}:`, err);
         }
     }
 
-    container.innerHTML = blocos.length
-        ? `<div class="home-grid">${blocos.join("")}</div>`
-        : '<p class="empty-state">Nenhum item cadastrado ainda.</p>';
+    if (!linhas.length) {
+        container.innerHTML = '<p class="empty-state">Nenhum item cadastrado ainda.</p>';
+        return;
+    }
+    const fav = favorito ? favorito.item : null;
+    const favHref = fav ? (fav.link || (fav.id ? `detalhe.html?cat=livros&id=${fav.id}` : "livros.html")) : "";
+    const destaque = fav ? `
+        <section class="home-feature">
+            <p class="home-label">Livro favorito</p>
+            <a href="${favHref}"><img class="home-feature-img" src="${fav.img || ""}" alt="Capa de ${fav.title}" referrerpolicy="no-referrer"></a>
+            <h2><a href="${favHref}">${fav.title}</a></h2>
+            ${fav.rating !== undefined && fav.rating !== null ? `<p class="home-score home-score-big">Nota ${esc(fav.rating).replace(".", ",")}</p>` : ""}
+        </section>` : "";
+    container.innerHTML = `
+        <div class="home-main">
+            ${destaque}
+            <section class="home-list">
+                <p class="home-label">Últimos</p>
+                <ul>${linhas.join("")}</ul>
+            </section>
+        </div>`;
 }
 
 /**
@@ -592,10 +620,8 @@ async function initHomeDevaneio(jsonPath, containerSelector, link) {
 
         const ultimo = itens[0];
         const bloco = document.createElement("div");
-        bloco.className = "home-item";
-        bloco.style.marginTop = "10px";
+        bloco.className = "home-item home-quote";
         bloco.innerHTML = `
-            <h2>Último Devaneio</h2>
             <div class="devaneio-bloco">
                 <p class="devaneio-texto">${ultimo.text}</p>
                 <p class="devaneio-data">${formatarData(ultimo.date)}</p>
