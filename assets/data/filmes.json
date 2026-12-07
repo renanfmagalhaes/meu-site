@@ -82,5 +82,16 @@
     ],
     "date": "30/11/2026",
     "id": "protegendo-estrelas"
+  },
+    {
+    "title": "O Pequeno Guerreiro",
+    "sinopse": "Jake é um fuzileiro naval ferido que se torna mentor de seu tímido e angustiado sobrinho, Marc. Usando os princípios de seu treinamento militar, Jake ensina Marc a ser um pequeno guerreiro ao entrar no ensino médio.",
+    "img": "https://image.tmdb.org/t/p/w500/79VKzdDYRCvfZWNAEYBoPxeEHm6.jpg",
+    "rating": 8,
+    "tags": [
+      "#Drama"
+    ],
+    "date": "07/12/2026",
+    "id": "o-pequeno-guerreiro"
   }
 ]
