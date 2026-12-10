@@ -93,5 +93,18 @@
     ],
     "date": "07/12/2026",
     "id": "o-pequeno-guerreiro"
+  },
+   {
+    "title": "Tenzing",
+    "sinopse": "Um homem determinado embarca em uma jornada arriscada e desafia probabilidades aparentemente impossíveis para realizar seu sonho de ser o primeiro a chegar ao cume do Monte Everest.",
+    "img": "https://image.tmdb.org/t/p/w500/mn0WjDcQhVeWgIiHhmV1WO6tkpY.jpg",
+    "rating": 9,
+    "tags": [
+      "#Drama",
+      "#História",
+      "#Aventura"
+    ],
+    "date": "10/12/2026",
+    "id": "tenzing"
   }
 ]
