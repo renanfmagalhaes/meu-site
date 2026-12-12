@@ -106,5 +106,18 @@
     ],
     "date": "10/12/2026",
     "id": "tenzing"
+  },
+   {
+    "title": "O Homem que Sussurra",
+    "sinopse": "Após o desaparecimento do filho, um viúvo precisa pedir ajuda ao próprio pai: um detetive aposentado que prendeu o assassino em série ligado a esse novo caso.",
+    "img": "https://image.tmdb.org/t/p/w500/umlg3mqkny7opAfPtBLUGYwZ8xF.jpg",
+    "rating": 7,
+    "tags": [
+      "#Crime",
+      "#Drama",
+      "#Thriller"
+    ],
+    "date": "11/12/2026",
+    "id": "o-homem-que-sussurra"
   }
 ]
