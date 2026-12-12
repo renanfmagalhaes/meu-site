@@ -608,23 +608,22 @@ async function initDevaneioPage(jsonPath, containerSelector) {
 }
 
 /**
- * Adiciona, no final da home, um destaque em formato de texto com o
- * devaneio mais recente — diferente dos outros cards (sem imagem).
+ * Adiciona ao final da home o devaneio marcado com "destaque": true no JSON.
  */
 async function initHomeDevaneio(jsonPath, containerSelector, link) {
     const container = document.querySelector(containerSelector);
 
     try {
         const itens = await loadItems(jsonPath);
-        if (itens.length === 0) return;
+        const destaque = itens.find(item => item.destaque === true) || itens[0];
+        if (!destaque) return;
 
-        const ultimo = itens[0];
         const bloco = document.createElement("div");
         bloco.className = "home-item home-quote";
         bloco.innerHTML = `
             <div class="devaneio-bloco">
-                <p class="devaneio-texto">${ultimo.text}</p>
-                <p class="devaneio-data">${formatarData(ultimo.date)}</p>
+                <p class="devaneio-texto">${destaque.text}</p>
+                <p class="devaneio-data">${formatarData(destaque.date)}</p>
             </div>
             <a class="ver-todos" href="${link}">Ver todos &rarr;</a>`;
         container.appendChild(bloco);
