@@ -304,5 +304,18 @@
     ],
     "date": "21/05/2018",
     "id": "maquina-mortifera"
+  },
+    {
+    "title": "Carrie, a Estranha",
+    "sinopse": "Após a morte abrupta e inesperada de seu pai arremessá-la no ecossistema implacável de um colégio público, Carrie é forçada a lidar com um escândalo de cyberbullying que destrói sua comunidade, a pressão implacável e a crueldade casual da era das redes sociais, e o despertar de misteriosos poderes telecinéticos que surgem com a chegada de sua adolescência.",
+    "img": "https://image.tmdb.org/t/p/w500/pgi67D7ERtedbywBHXY9Tj2vk2L.jpg",
+    "rating": 9,
+    "tags": [
+      "#Mistério",
+      "#Drama",
+      "#Sci-Fi&Fantasy"
+    ],
+    "date": "15/10/2026",
+    "id": "carrie-a-estranha"
   }
 ]
