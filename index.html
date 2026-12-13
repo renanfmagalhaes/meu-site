@@ -38,7 +38,9 @@
     </main>
 
     <script src="assets/render.js"></script>
-    <script>
+    <script data-section-init>
+    {
+        const homeSections = document.querySelector('#home-sections');
         const categoriasHome = [
   {
     "file": "filmes.json",
@@ -72,8 +74,12 @@
   }
 ];
         initHomePage(categoriasHome, '#home-sections').then(() => {
-            initHomeDevaneio('assets/data/devaneio.json', '#home-sections', 'devaneio.html');
+            if (homeSections.isConnected) {
+                initHomeDevaneio('assets/data/devaneio.json', '#home-sections', 'devaneio.html');
+            }
         });
+    }
     </script>
+    <script src="assets/site-navigation.js" defer></script>
 </body>
 </html>
