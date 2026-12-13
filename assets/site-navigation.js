@@ -12,10 +12,29 @@
     player.setAttribute("aria-labelledby", "site-music-title");
     player.innerHTML = `
         <h2 id="site-music-title" class="home-label">O Anjo Mais Velho · O Teatro Mágico</h2>
-        <audio controls autoplay aria-labelledby="site-music-title"></audio>
+        <audio controls aria-labelledby="site-music-title"></audio>
     `;
-    player.querySelector("audio").src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
+    const audio = player.querySelector("audio");
+    audio.src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
     document.querySelector("main").before(player);
+
+    function stopWaitingForClick() {
+        document.removeEventListener("click", playOnFirstClick, true);
+    }
+
+    function playOnFirstClick(event) {
+        if (!event.isTrusted || audio.contains(event.target)) return;
+        stopWaitingForClick();
+        audio.play().catch(() => {
+            // Os controles nativos continuam disponíveis se a tentativa falhar.
+        });
+    }
+
+    document.addEventListener("click", playOnFirstClick, true);
+    audio.addEventListener("play", stopWaitingForClick, { once: true });
+    audio.play().catch(error => {
+        if (error.name !== "NotAllowedError") stopWaitingForClick();
+    });
 
     async function showSection(url, addHistoryEntry) {
         pendingNavigation?.abort();
