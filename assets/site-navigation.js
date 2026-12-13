@@ -12,7 +12,7 @@
     player.setAttribute("aria-labelledby", "site-music-title");
     player.innerHTML = `
         <h2 id="site-music-title" class="home-label">O Anjo Mais Velho · O Teatro Mágico</h2>
-        <audio controls aria-labelledby="site-music-title"></audio>
+        <audio controls loop aria-labelledby="site-music-title"></audio>
     `;
     const audio = player.querySelector("audio");
     audio.src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
