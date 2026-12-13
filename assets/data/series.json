@@ -330,5 +330,27 @@
     ],
     "date": "13/12/2023",
     "id": "the-walking-dead-daryl-dixon"
+  },
+   {
+    "title": "This Is Us",
+    "sinopse": "A série acompanha um grupo de pessoas cujos caminhos se cruzam, fazendo com que as suas histórias se entrelacem de maneira muito peculiar.",
+    "img": "https://image.tmdb.org/t/p/w500/vfcB7DC4EOlfZVwjWTkDltOFq9B.jpg",
+    "rating": 10,
+    "tags": [
+      "#Drama"
+    ],
+    "date": "20/09/2025",
+    "id": "this-is-us"
+  },
+   {
+    "title": "Modern Family",
+    "sinopse": "Você consegue acreditar que todos eles são parentes? Nem eles! Modern Family nos traz uma divertida e inovadora visão do que significa criar uma família nesta época doida em que vivemos. Relacionamentos multiculturais, adoção e casamento de pessoas do mesmo sexo são apenas alguns dos assuntos atuais abordados por esta série que os analisa de modo divertido e sensível. Não importa o tamanho ou a formação, a família sempre vem no primeiro neste hilário modo de olhar \"moderno\" que foca a vida, o amor e as gargalhadas.",
+    "img": "https://image.tmdb.org/t/p/w500/gGOZeGx3ggP5O9qvswRPN7PRVWn.jpg",
+    "rating": 10,
+    "tags": [
+      "#Comédia"
+    ],
+    "date": "23/09/2024",
+    "id": "familia-moderna"
   }
 ]
