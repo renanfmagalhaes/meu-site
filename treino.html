@@ -12,18 +12,9 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="refresh" content="2; url=treinos/hipertrofia-5-dias.html">
 <title>Renan — Treinos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<style>
-  .loading-wrap{
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:12px; padding:80px 24px; text-align:center; color:var(--text-dim, #9b8e78);
-    font-family:'Poppins', sans-serif;
-  }
-  .loading-wrap a{color:#c9a15b;}
-</style>
 </head>
 <body>
 <header>
@@ -41,28 +32,14 @@
   </nav>
 </header>
 
-<div class="loading-wrap">
-  <p>Abrindo seu treino atual…</p>
-  <p>Se não for redirecionado automaticamente, <a href="treinos/hipertrofia-5-dias.html">clique aqui</a>.</p>
-</div>
+<main class="workout-page">
+  <p class="loading-state">Abrindo seu treino atual… <a href="treinos/hipertrofia-5-dias.html">Abrir ficha</a></p>
+</main>
 
-<script>
-  // Sempre abre o treino marcado como "current": true em assets/data/treinos.json.
-  // Assim, ao cadastrar um novo treino no JSON, este link passa a abrir o mais recente
-  // sem precisar editar este arquivo.
-  (async function goToCurrentTreino(){
-    try{
-      const res = await fetch("assets/data/treinos.json");
-      const list = await res.json();
-      const current = Array.isArray(list) ? list.find(t => t.current) : null;
-      if(current && current.file){
-        window.location.replace(current.file);
-      }
-    }catch(e){
-      console.error("Não foi possível determinar o treino atual, usando o padrão.", e);
-      // mantém o <meta http-equiv="refresh"> como rede de segurança
-    }
-  })();
+<script src="assets/render.js"></script>
+<script data-section-init>
+  initWorkoutPage();
 </script>
+<script src="assets/site-navigation.js" defer></script>
 </body>
 </html>

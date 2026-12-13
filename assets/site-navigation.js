@@ -2,7 +2,7 @@
     const siteRoot = new URL("../", document.currentScript.src);
     const sectionPaths = new Set([
         "", "index.html", "filmes.html", "series.html", "livros.html", "musicas.html",
-        "jogos.html", "tutoriais.html", "devaneio.html", "detalhe.html", "fotos.html"
+        "jogos.html", "tutoriais.html", "devaneio.html", "detalhe.html", "fotos.html", "treino.html"
     ].map(page => new URL(page, siteRoot).pathname));
     let currentPage = new URL(location.href);
     let pendingNavigation;

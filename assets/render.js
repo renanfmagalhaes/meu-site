@@ -631,3 +631,28 @@ async function initHomeDevaneio(jsonPath, containerSelector, link) {
         console.error(err);
     }
 }
+
+async function initWorkoutPage() {
+    const container = document.querySelector(".workout-page");
+    let workoutUrl = container.querySelector("a").href;
+
+    try {
+        const workouts = await loadItems("assets/data/treinos.json");
+        const current = workouts.find(workout => workout.current && workout.file);
+        if (current) workoutUrl = current.file;
+    } catch (error) {
+        console.error("Não foi possível determinar o treino atual, usando o padrão.", error);
+    }
+
+    if (!container.isConnected) return;
+
+    const frame = document.createElement("iframe");
+    frame.title = "Ficha de treino";
+    frame.addEventListener("load", () => {
+        // O cabeçalho principal já está visível acima da ficha.
+        const header = frame.contentDocument?.querySelector("body > header");
+        if (header) header.hidden = true;
+    });
+    frame.src = workoutUrl;
+    container.replaceChildren(frame);
+}

@@ -699,6 +699,28 @@ body.travar-scroll {
     display: block;
     width: min(100%, 360px);
 }
+body:has(> .workout-page) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+}
+.workout-page {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin-top: 16px;
+}
+.workout-page iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+header[hidden] {
+    display: none;
+}
 .site-welcome {
     width: min(440px, calc(100% - 32px));
     margin: auto;
