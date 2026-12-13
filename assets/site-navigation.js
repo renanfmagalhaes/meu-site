@@ -57,7 +57,7 @@
         welcome.className = "site-welcome";
         welcome.setAttribute("aria-labelledby", "site-welcome-message");
         welcome.innerHTML = `
-            <p id="site-welcome-message">Não substime, eu já queimei o barco comigo dentro para me forçar a nadar.</p>
+            <p id="site-welcome-message">Não subestime: eu já queimei o barco comigo dentro para me forçar a nadar.</p>
             <button type="button" autofocus>Entrar</button>
         `;
         document.body.append(welcome);
