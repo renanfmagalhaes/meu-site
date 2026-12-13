@@ -119,5 +119,17 @@
     ],
     "date": "11/12/2026",
     "id": "o-homem-que-sussurra"
+  },
+  {
+    "title": "Top Gun: Maverick",
+    "sinopse": "Depois de mais de 30 anos de serviço como um dos principais aviadores da Marinha, Pete \"Maverick\" Mitchell está de volta, rompendo os limites como um piloto de testes corajoso. No mundo contemporâneo das guerras tecnológicas, Maverick enfrenta drones e prova que o fator humano ainda é essencial.",
+    "img": "https://image.tmdb.org/t/p/w500/kPbuLGVSJHATkW9fX9L3h1wM0Pa.jpg",
+    "rating": 10,
+    "tags": [
+      "#Ação",
+      "#Drama"
+    ],
+    "date": "21/05/2023",
+    "id": "top-gun-maverick"
   }
 ]
