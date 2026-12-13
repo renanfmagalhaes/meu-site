@@ -50,6 +50,7 @@ header > nav {
 
 header > nav > a {
     display: inline-flex;
+    -webkit-tap-highlight-color: transparent;
     align-items: center;
     justify-content: center;
     min-height: 40px;
@@ -75,6 +76,12 @@ header > nav > a.active {
     background-color: #44321d;
     color: #f3d49a;
     font-weight: 600;
+}
+
+header > nav > a:active {
+    border-color: #c9a15b;
+    background-color: #594024;
+    color: #f3d49a;
 }
 
 header > nav > a:focus-visible {
