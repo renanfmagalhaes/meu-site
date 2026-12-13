@@ -18,23 +18,64 @@
     audio.src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
     document.querySelector("main").before(player);
 
-    function stopWaitingForClick() {
-        document.removeEventListener("click", playOnFirstClick, true);
+    function stopWaitingForInteraction() {
+        document.removeEventListener("pointerup", playAfterInteraction, true);
+        document.removeEventListener("click", playAfterInteraction, true);
     }
 
-    function playOnFirstClick(event) {
-        if (!event.isTrusted || audio.contains(event.target)) return;
-        stopWaitingForClick();
-        audio.play().catch(() => {
-            // Os controles nativos continuam disponíveis se a tentativa falhar.
+    function tryToPlay() {
+        audio.play().then(stopWaitingForInteraction, error => {
+            if (error.name === "NotSupportedError") stopWaitingForInteraction();
         });
     }
 
-    document.addEventListener("click", playOnFirstClick, true);
-    audio.addEventListener("play", stopWaitingForClick, { once: true });
-    audio.play().catch(error => {
-        if (error.name !== "NotAllowedError") stopWaitingForClick();
-    });
+    function playAfterInteraction(event) {
+        if (!event.isTrusted || event.button !== 0 || audio.contains(event.target) || !audio.paused) return;
+        tryToPlay();
+    }
+
+    audio.addEventListener("playing", stopWaitingForInteraction, { once: true });
+
+    function enablePlaybackFallback() {
+        document.addEventListener("pointerup", playAfterInteraction, true);
+        document.addEventListener("click", playAfterInteraction, true);
+    }
+
+    const welcomeKey = "meu-site:welcome-entered";
+    let hasEntered = false;
+    try {
+        hasEntered = sessionStorage.getItem(welcomeKey) === "yes";
+    } catch {
+        // A janela continua disponível quando o armazenamento está bloqueado.
+    }
+
+    if (hasEntered) {
+        enablePlaybackFallback();
+        tryToPlay();
+    } else {
+        const welcome = document.createElement("dialog");
+        welcome.className = "site-welcome";
+        welcome.setAttribute("aria-labelledby", "site-welcome-message");
+        welcome.innerHTML = `
+            <p id="site-welcome-message">Não substime, eu já queimei o barco comigo dentro para me forçar a nadar.</p>
+            <button type="button" autofocus>Entrar</button>
+        `;
+        document.body.append(welcome);
+        welcome.querySelector("button").addEventListener("click", () => {
+            try {
+                sessionStorage.setItem(welcomeKey, "yes");
+            } catch {
+                // O botão funciona mesmo sem gravar a preferência da sessão.
+            }
+            welcome.close();
+            tryToPlay();
+        });
+        welcome.addEventListener("close", () => {
+            welcome.remove();
+            if (audio.paused) enablePlaybackFallback();
+        }, { once: true });
+        welcome.showModal();
+    }
 
     async function showSection(url, addHistoryEntry) {
         pendingNavigation?.abort();
