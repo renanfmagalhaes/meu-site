@@ -40,23 +40,58 @@ header {
     text-align: center;
 }
 
-nav {
+header > nav {
     display: flex;
     justify-content: center;
-    gap: 25px;
+    gap: 8px;
     flex-wrap: wrap;
+    max-width: 100%;
 }
 
-nav a {
-    color: #9b8e78;
+header > nav > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 6px 14px;
+    border: 1px solid #514130;
+    border-radius: 999px;
+    background-color: #261f17;
+    color: #d6c7b0;
     text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
-    transition: color 0.2s ease;
+    line-height: 1.2;
 }
 
-nav a:hover, nav a.active {
-    color: #c9a15b;
+header > nav > a:hover {
+    border-color: #a2814f;
+    background-color: #382b1b;
+    color: #f3d49a;
+}
+
+header > nav > a.active {
+    border-color: #c9a15b;
+    background-color: #44321d;
+    color: #f3d49a;
+    font-weight: 600;
+}
+
+header > nav > a:focus-visible {
+    outline: 2px solid #f3d49a;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    header:has(> nav) {
+        padding: 14px 12px;
+        gap: 10px;
+    }
+
+    header > nav > a {
+        min-height: 44px;
+        padding-inline: 10px;
+    }
 }
 
 /* Conteúdo Principal */
