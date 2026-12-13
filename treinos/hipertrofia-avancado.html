@@ -348,9 +348,9 @@
   }
   .treino-switch-select:focus{outline:none; border-color:var(--composto);}
 </style>
-<link rel="stylesheet" href="../assets/treino-progress.css?v=20261004-1">
-<script src="../assets/treino-session.js?v=20261004-1"></script>
-<script src="../assets/treino-progress.js?v=20261004-1"></script>
+<link rel="stylesheet" href="../assets/treino-progress.css?v=20261213-2">
+<script src="../assets/treino-session.js?v=20261213-3"></script>
+<script src="../assets/treino-progress.js?v=20261213-3"></script>
 </head>
 <body>
 
@@ -774,7 +774,7 @@ function renderTabs(){
 
 function fmtVal(v, unit){
   if(v === null || v === undefined || isNaN(v)) return "—";
-  return (Math.round(v*10)/10).toString().replace(".0","") + " " + unit;
+  return Number(v).toLocaleString("pt-BR", {maximumFractionDigits:2}) + " " + unit;
 }
 function fmtKg(v){ return fmtVal(v, "kg"); }
 
@@ -1102,7 +1102,11 @@ async function renderDay(){
       const hist = await loadHist(historyDay, idKey);
       const logrow = document.createElement("div");
       logrow.className = "logrow";
-      const sessionEditor = isCardio ? null : TrainingSession.createEditor(effSteps, savedTop, SETTINGS);
+      const sessionEditor = isCardio ? null : TrainingSession.createEditor(effSteps, savedTop, SETTINGS, sameLoad=>{
+        if(stackDiv) stackDiv.hidden = sameLoad;
+        steps.hidden = sameLoad;
+        inputRow.querySelector("label").textContent = sameLoad ? "Carga usada" : fieldLabel;
+      });
       if(sessionEditor){
         card.appendChild(sessionEditor.element);
         weightInput.addEventListener("input", ()=>sessionEditor.setWeight(parseFloat(weightInput.value)));

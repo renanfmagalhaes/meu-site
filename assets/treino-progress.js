@@ -53,11 +53,10 @@
     for(const entry of records){
       if(entry?.unit !== 'kg' || !dates.includes(entry.date)) continue;
       const totals = root.TrainingSession.totals(entry.stages);
-      if(!totals) continue;
       const group = entry.muscleGroup || muscleGroup(entry.exerciseName);
       if(!groups.has(group)) groups.set(group,{name:group,volume:0,exercises:new Set()});
       const item = groups.get(group);
-      item.volume += totals.volume;
+      if(totals) item.volume += totals.volume;
       item.exercises.add(entry.date + ':' + (entry.exerciseId || entry.exerciseName || 'desconhecido'));
     }
     return [...groups.values()].map(item=>({name:item.name,volume:item.volume,count:item.exercises.size}));
@@ -87,10 +86,10 @@
       }
       const label = document.createElement('label'); label.textContent = 'Fatias por: ';
       const metric = document.createElement('select');
-      for(const [value,text] of [['volume','Volume de carga'],['count','Número de exercícios']]){
+      for(const [value,text] of [['count','Número de exercícios'],['volume','Volume de carga']]){
         const option=document.createElement('option');option.value=value;option.textContent=text;metric.appendChild(option);
       }
-      metric.value='volume';metric.onchange=()=>draw();label.appendChild(metric);controls.appendChild(label);
+      metric.value='count';metric.onchange=()=>draw();label.appendChild(metric);controls.appendChild(label);
       section.appendChild(controls);
       const body=document.createElement('div');body.className='muscle-chart-body';section.appendChild(body);
       function draw(){
@@ -111,7 +110,8 @@
           const row=document.createElement('li');
           const swatch=document.createElement('span');swatch.className='muscle-swatch';swatch.style.backgroundColor=item.color;
           const text=document.createElement('span');
-          text.textContent=item.name+' — '+(item[metric.value]/total*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% · '+item.volume.toLocaleString('pt-BR',{maximumFractionDigits:1})+' kg de volume · '+item.count+' exercício(s)';
+          const volume = item.volume ? item.volume.toLocaleString('pt-BR',{maximumFractionDigits:2})+' kg de volume' : 'volume indisponível';
+          text.textContent=item.name+' — '+(item[metric.value]/total*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% · '+volume+' · '+item.count+' exercício(s)';
           row.append(swatch,text);legend.appendChild(row);
         }
         body.append(pie,legend);
@@ -121,7 +121,7 @@
     panel('Grupos musculares no dia',[days[days.length-1].date],true);
     panel('Grupos musculares nos últimos 4 dias de treino',days.slice(-4).map(day=>day.date),false);
     const note=document.createElement('p');note.className='progress-note';
-    note.textContent='Grupo principal estimado pelo nome do exercício; músculos secundários não são divididos entre fatias. Volume = carga × séries × repetições. Cada exercício conta uma vez por data. Os últimos 4 dias são as datas de treino registradas mais recentes; registros sem detalhes e cardio ficam de fora.';
+    note.textContent='Cada exercício de musculação registrado conta uma vez por data, no grupo principal estimado pelo nome. O volume usa carga × séries × repetições das etapas preenchidas. Os últimos 4 dias são as datas de treino registradas mais recentes.';
     container.append(wrap,note);
   }
 
@@ -162,7 +162,7 @@
     const plots = document.createElement('div');
     plots.className = 'progress-plots';
     const metrics = [
-      {key:'weight', label:'Volume total (carga × repetições)', unit:'kg', color:'#7dd3fc', digits:1},
+      {key:'weight', label:'Volume total (séries × repetições por série × carga)', unit:'kg', color:'#7dd3fc', digits:2},
       {key:'reps', label:'Repetições totais', unit:'rep', color:'#c4b5fd', digits:0},
       {key:'loadPerRep', label:'Carga total ÷ repetições', unit:'kg/rep', color:'#86efac', digits:2}
     ];

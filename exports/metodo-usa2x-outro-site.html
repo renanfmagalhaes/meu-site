@@ -348,6 +348,10 @@
 .progress-actions select{background:var(--surface-2); color:var(--text); padding:8px; border:1px solid var(--border); border-radius:8px;}
 .progress-actions .clear-hist-btn{margin:0;}
 .session-editor{padding:10px 14px;}
+.session-mode-button{margin-bottom:10px;padding:8px 12px;border:1px solid var(--composto);border-radius:8px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;cursor:pointer;}
+.session-mode-button[aria-pressed="true"]{background:var(--composto);color:#121417;}
+.session-mode-button:focus-visible{outline:2px solid var(--composto);outline-offset:2px;}
+.session-editor>[hidden],.steps[hidden]{display:none;}
 .session-stage{--stage-color:#c4b5fd; border:1px solid var(--stage-color); margin-bottom:8px; background:var(--surface-2); border-radius:8px; overflow:hidden;}
 .session-toggle{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px; color:var(--stage-color); font-size:12px; font-weight:700; cursor:pointer; list-style:none;}
 .session-toggle::-webkit-details-marker{display:none;}
@@ -440,7 +444,7 @@
       return {
         kind,
         name:kind === 'top' ? 'Top set' : kind === 'backoff' ? 'Back-off' : kind === 'feeder' ? 'Feeder' : step.etapa || 'Série válida',
-        sets:step.etapa === 'DC Style Rest-Pause' ? 1 : blocks ? Number(blocks[1]) : kind === 'feeder' ? 2 : setMatch ? Number(setMatch[1]) : null,
+        sets:step.etapa === 'DC Style Rest-Pause' ? 1 : blocks ? Number(blocks[1]) : setMatch ? Number(setMatch[1]) : kind === 'feeder' ? 2 : null,
         reps:blocks ? Number(blocks[2]) * Number(blocks[3]) : pair ? Number(pair[2]) : null,
         weight:positive(weight) ? Math.round(weight * factor * 100)/100 : null,
         factor, enabled:true, manualWeight:false
@@ -448,16 +452,33 @@
     });
   }
 
-  function createEditor(steps, weight, settings){
+  function createEditor(steps, weight, settings, onModeChange){
     const element = document.createElement('div');
     element.className = 'session-editor';
+    const stages = defaults(steps, weight, settings);
+    const top = stages.find(stage=>stage.kind === 'top');
+    const supportsSameLoad = stages.some(stage=>stage.kind !== 'work');
+    let sameLoad = false;
+    const modeButton = document.createElement('button');
+    if(supportsSameLoad){
+      stages.push({
+        kind:'work', name:'Séries com a mesma carga', sets:2, reps:top?.reps ?? null,
+        weight:top?.weight ?? (positive(weight) ? weight : null), factor:1, sameLoad:true
+      });
+      modeButton.type = 'button';
+      modeButton.className = 'session-mode-button';
+      modeButton.textContent = 'Usar a mesma carga nas séries';
+      modeButton.setAttribute('aria-pressed','false');
+      element.appendChild(modeButton);
+    }
     const mobileButtons = document.createElement('div');
     mobileButtons.className = 'session-mobile-buttons';
     element.appendChild(mobileButtons);
     const rows = [];
-    for(const stage of defaults(steps, weight, settings)){
+    for(const stage of stages){
       const row = document.createElement('details');
       row.className = `session-stage session-${stage.kind}`;
+      row.hidden = Boolean(stage.sameLoad);
       const toggle = document.createElement('summary');
       toggle.className = 'session-toggle';
       const name = document.createElement('span');
@@ -484,7 +505,7 @@
         }
         mobileButton.setAttribute('aria-expanded', String(row.open));
       });
-      mobileButtons.appendChild(mobileButton);
+      if(!stage.sameLoad) mobileButtons.appendChild(mobileButton);
       toggle.append(name,status);
       row.appendChild(toggle);
       const content = document.createElement('div');
@@ -495,7 +516,7 @@
       const enabled = document.createElement('input');
       enabled.type = 'checkbox'; enabled.checked = true;
       title.append(enabled, document.createTextNode('Incluir esta etapa'));
-      content.appendChild(title);
+      if(!stage.sameLoad) content.appendChild(title);
       const fields = document.createElement('div');
       fields.className = 'session-fields';
       function field(label, value, step){
@@ -555,7 +576,7 @@
         }
         input.addEventListener('input',update); update(); content.appendChild(group);
       }
-      if(stage.kind === 'feeder') chips('Séries', [2,3], sets);
+      if(stage.kind === 'feeder') chips('Séries', [1,2,3], sets);
       chips('Repetições', [...(stage.kind === 'backoff' ? ['<8'] : []), ...Array.from({length:22},(_,i)=>i+4)], reps);
       enabled.addEventListener('change', ()=>{
         row.classList.toggle('session-disabled',!enabled.checked);
@@ -571,6 +592,16 @@
     note.className = 'session-note';
     note.textContent = 'Ajuste cada etapa realizada. Os atalhos vão de 4 a 25; o campo aceita outros valores. Séries com repetições e cargas diferentes devem ser cadastradas como etapas separadas na edição do exercício.';
     element.appendChild(note);
+    modeButton.onclick = ()=>{
+      sameLoad = !sameLoad;
+      modeButton.setAttribute('aria-pressed',String(sameLoad));
+      mobileButtons.hidden = sameLoad;
+      for(const {stage,row} of rows){
+        row.hidden = Boolean(stage.sameLoad) !== sameLoad;
+        row.open = sameLoad && Boolean(stage.sameLoad);
+      }
+      onModeChange?.(sameLoad);
+    };
     return {
       element,
       setWeight(value){
@@ -580,13 +611,12 @@
         }
       },
       read(){
-        for(const row of rows){
-          if(row.enabled.checked){
-            const invalid = [row.sets,row.reps,row.load].find(input=>!input.checkValidity());
-            if(invalid){ row.row.open = true; invalid.reportValidity(); return null; }
-          }
+        const activeRows = rows.filter(({stage,enabled})=>Boolean(stage.sameLoad) === sameLoad && enabled.checked);
+        for(const row of activeRows){
+          const invalid = [row.sets,row.reps,row.load].find(input=>!input.checkValidity());
+          if(invalid){ row.row.open = true; invalid.reportValidity(); return null; }
         }
-        const stages = rows.filter(row=>row.enabled.checked).map(({stage,sets,reps,load})=>({
+        const stages = activeRows.map(({stage,sets,reps,load})=>({
           kind:stage.kind, name:stage.name, sets:Number(sets.value), reps:Number(reps.value), weight:Number(load.value)
         }));
         return totals(stages) ? stages : null;
@@ -722,8 +752,8 @@
       ['Glúteos', /abdutora|elevacao de quadril|elevacao pelvica/],
       ['Posteriores de coxa', /flexora|stiff|terra/],
       ['Quadríceps', /extensora|agachamento|hack|leg|recuo/],
-      ['Peito', /supino|voador|peck deck|cross over|crucifixo|flexao/],
-      ['Costas', /remada|puxada|pulldown|barra fixa|graviton/]
+      ['Peito', /supino|voador|peck deck|cross ?over|crucifixo|flexao/],
+      ['Costas', /remada|puxada|pulldown|barra fixa|graviton|encolhimento|pullover/]
     ];
     return rules.find(([,pattern])=>pattern.test(text))?.[0] || 'Outros / sem grupo';
   }
@@ -733,11 +763,10 @@
     for(const entry of records){
       if(entry?.unit !== 'kg' || !dates.includes(entry.date)) continue;
       const totals = root.TrainingSession.totals(entry.stages);
-      if(!totals) continue;
       const group = entry.muscleGroup || muscleGroup(entry.exerciseName);
       if(!groups.has(group)) groups.set(group,{name:group,volume:0,exercises:new Set()});
       const item = groups.get(group);
-      item.volume += totals.volume;
+      if(totals) item.volume += totals.volume;
       item.exercises.add(entry.date + ':' + (entry.exerciseId || entry.exerciseName || 'desconhecido'));
     }
     return [...groups.values()].map(item=>({name:item.name,volume:item.volume,count:item.exercises.size}));
@@ -767,10 +796,10 @@
       }
       const label = document.createElement('label'); label.textContent = 'Fatias por: ';
       const metric = document.createElement('select');
-      for(const [value,text] of [['volume','Volume de carga'],['count','Número de exercícios']]){
+      for(const [value,text] of [['count','Número de exercícios'],['volume','Volume de carga']]){
         const option=document.createElement('option');option.value=value;option.textContent=text;metric.appendChild(option);
       }
-      metric.value='volume';metric.onchange=()=>draw();label.appendChild(metric);controls.appendChild(label);
+      metric.value='count';metric.onchange=()=>draw();label.appendChild(metric);controls.appendChild(label);
       section.appendChild(controls);
       const body=document.createElement('div');body.className='muscle-chart-body';section.appendChild(body);
       function draw(){
@@ -791,7 +820,8 @@
           const row=document.createElement('li');
           const swatch=document.createElement('span');swatch.className='muscle-swatch';swatch.style.backgroundColor=item.color;
           const text=document.createElement('span');
-          text.textContent=item.name+' — '+(item[metric.value]/total*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% · '+item.volume.toLocaleString('pt-BR',{maximumFractionDigits:1})+' kg de volume · '+item.count+' exercício(s)';
+          const volume = item.volume ? item.volume.toLocaleString('pt-BR',{maximumFractionDigits:2})+' kg de volume' : 'volume indisponível';
+          text.textContent=item.name+' — '+(item[metric.value]/total*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% · '+volume+' · '+item.count+' exercício(s)';
           row.append(swatch,text);legend.appendChild(row);
         }
         body.append(pie,legend);
@@ -801,7 +831,7 @@
     panel('Grupos musculares no dia',[days[days.length-1].date],true);
     panel('Grupos musculares nos últimos 4 dias de treino',days.slice(-4).map(day=>day.date),false);
     const note=document.createElement('p');note.className='progress-note';
-    note.textContent='Grupo principal estimado pelo nome do exercício; músculos secundários não são divididos entre fatias. Volume = carga × séries × repetições. Cada exercício conta uma vez por data. Os últimos 4 dias são as datas de treino registradas mais recentes; registros sem detalhes e cardio ficam de fora.';
+    note.textContent='Cada exercício de musculação registrado conta uma vez por data, no grupo principal estimado pelo nome. O volume usa carga × séries × repetições das etapas preenchidas. Os últimos 4 dias são as datas de treino registradas mais recentes.';
     container.append(wrap,note);
   }
 
@@ -842,7 +872,7 @@
     const plots = document.createElement('div');
     plots.className = 'progress-plots';
     const metrics = [
-      {key:'weight', label:'Volume total (carga × repetições)', unit:'kg', color:'#7dd3fc', digits:1},
+      {key:'weight', label:'Volume total (séries × repetições por série × carga)', unit:'kg', color:'#7dd3fc', digits:2},
       {key:'reps', label:'Repetições totais', unit:'rep', color:'#c4b5fd', digits:0},
       {key:'loadPerRep', label:'Carga total ÷ repetições', unit:'kg/rep', color:'#86efac', digits:2}
     ];
@@ -1246,7 +1276,7 @@ function renderTabs(){
 
 function fmtVal(v, unit){
   if(v === null || v === undefined || isNaN(v)) return "—";
-  return (Math.round(v*10)/10).toString().replace(".0","") + " " + unit;
+  return Number(v).toLocaleString("pt-BR", {maximumFractionDigits:2}) + " " + unit;
 }
 function fmtKg(v){ return fmtVal(v, "kg"); }
 
@@ -1581,7 +1611,11 @@ async function renderDay(){
       const hist = await loadHist(historyDay, idKey);
       const logrow = document.createElement("div");
       logrow.className = "logrow";
-      const sessionEditor = isCardio ? null : TrainingSession.createEditor(effSteps, savedTop, SETTINGS);
+      const sessionEditor = isCardio ? null : TrainingSession.createEditor(effSteps, savedTop, SETTINGS, sameLoad=>{
+        if(stackDiv) stackDiv.hidden = sameLoad;
+        steps.hidden = sameLoad;
+        inputRow.querySelector("label").textContent = sameLoad ? "Carga usada" : fieldLabel;
+      });
       if(sessionEditor){
         card.appendChild(sessionEditor.element);
         weightInput.addEventListener("input", ()=>sessionEditor.setWeight(parseFloat(weightInput.value)));

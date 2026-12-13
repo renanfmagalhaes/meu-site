@@ -33,6 +33,15 @@ test('ranges do not invent actual repetitions; feeder and back-off use configure
   assert.deepEqual(stages.map(s=>s.sets),[2,1,2]);
   assert.deepEqual(stages.map(s=>s.reps),[null,null,null]);
 });
+test('a one-set feeder uses the prescribed series count and volume', ()=>{
+  const stages=defaults([
+    {etapa:'Feeder',calc:'feeder',sr:'1 x 10 (leve)'},
+    {etapa:'Top set',calc:'top',sr:'1 x 10'},
+    {etapa:'Back-off',calc:'backoff',sr:'2 x 10'}
+  ],30,{feederPct:70,backoffPct:15});
+  assert.deepEqual(stages.map(({sets,weight})=>[sets,weight]),[[1,21],[1,30],[2,25.5]]);
+  assert.deepEqual(totals(stages),{sets:4,reps:40,volume:1020});
+});
 function storage(){
   const data=new Map([
     ['a:hist:seg:0',JSON.stringify([{date:'01/10/2026'},{date:'30/09/2026'}])],
@@ -72,13 +81,16 @@ test('editor keeps stage selections independent and requires exact reps below ei
   }
   globalThis.document={createElement:tag=>new Element(tag),createTextNode:text=>({text})};
   try{
+    const modes=[];
     const editor=globalThis.TrainingSession.createEditor([
       {etapa:'Feeder',calc:'feeder',sr:'2 x 10'},
       {etapa:'Top set',calc:'top',sr:'1 x 6'},
       {etapa:'Back-off',calc:'backoff',sr:'1 x 10'}
-    ],100,{feederPct:70,backoffPct:25});
-    const rows=editor.element.children.slice(1,4);
-    const buttons=editor.element.children[0].children;
+    ],100,{feederPct:70,backoffPct:25},sameLoad=>modes.push(sameLoad));
+    const [modeButton, mobileButtons, ...panels]=editor.element.children;
+    const rows=panels.slice(0,3);
+    const sameLoadRow=panels[3];
+    const buttons=mobileButtons.children;
     assert.equal(buttons.length,3);
     buttons[0].onclick();
     assert.equal(rows[0].open,true);
@@ -101,6 +113,14 @@ test('editor keeps stage selections independent and requires exact reps below ei
     backoffLoad.value='65'; backoffLoad.events.input();
     editor.setWeight(120);
     assert.deepEqual(editor.read().map(s=>Number(s.weight)),[84,120,65]);
+    modeButton.onclick();
+    assert.equal(sameLoadRow.hidden,false);
+    assert.equal(mobileButtons.hidden,true);
+    assert.deepEqual(editor.read().map(s=>[s.kind,s.sets,s.reps,s.weight]),[['work',2,6,120]]);
+    modeButton.onclick();
+    assert.equal(sameLoadRow.hidden,true);
+    assert.deepEqual(editor.read().map(s=>s.weight),[84,120,65]);
+    assert.deepEqual(modes,[true,false]);
   }finally{delete globalThis.document;}
 });
 

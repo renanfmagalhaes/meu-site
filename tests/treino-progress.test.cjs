@@ -38,6 +38,24 @@ test('groups dates chronologically and calculates total load divided by repetiti
   assert.equal(days[0].loadPerRep, 60);
 });
 
+test('Friday muscle groups include saved lifts without volume details', ()=>{
+  const date = '11/12/2026';
+  const entry = {date, unit:'kg', weight:20};
+  const records = [
+    {...entry, exerciseName:'Rosca direta barra W', stages:[{sets:2,reps:10,weight:20}]},
+    {...entry, exerciseName:'Puxada neutra'},
+    {...entry, exerciseName:'Remada articulada'},
+    {...entry, exerciseName:'Elevação lateral sentado'},
+    {...entry, exerciseName:'Crucifixo inverso máquina'},
+    {...entry, exerciseName:'Esteira', unit:'min'}
+  ];
+  assert.deepEqual(globalThis.TrainingProgress.aggregateMuscles(records, [date]), [
+    {name:'Bíceps', volume:400, count:1},
+    {name:'Costas', volume:0, count:2},
+    {name:'Ombros', volume:0, count:2}
+  ]);
+});
+
 test('missing reps remain unknown and invalid data is ignored', ()=>{
   const days = aggregate([
     {date:'30/09/2026', weight:40, reps:null, unit:'kg'},

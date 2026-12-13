@@ -23,7 +23,7 @@
       return {
         kind,
         name:kind === 'top' ? 'Top set' : kind === 'backoff' ? 'Back-off' : kind === 'feeder' ? 'Feeder' : step.etapa || 'Série válida',
-        sets:step.etapa === 'DC Style Rest-Pause' ? 1 : blocks ? Number(blocks[1]) : kind === 'feeder' ? 2 : setMatch ? Number(setMatch[1]) : null,
+        sets:step.etapa === 'DC Style Rest-Pause' ? 1 : blocks ? Number(blocks[1]) : setMatch ? Number(setMatch[1]) : kind === 'feeder' ? 2 : null,
         reps:blocks ? Number(blocks[2]) * Number(blocks[3]) : pair ? Number(pair[2]) : null,
         weight:positive(weight) ? Math.round(weight * factor * 100)/100 : null,
         factor, enabled:true, manualWeight:false
@@ -31,16 +31,33 @@
     });
   }
 
-  function createEditor(steps, weight, settings){
+  function createEditor(steps, weight, settings, onModeChange){
     const element = document.createElement('div');
     element.className = 'session-editor';
+    const stages = defaults(steps, weight, settings);
+    const top = stages.find(stage=>stage.kind === 'top');
+    const supportsSameLoad = stages.some(stage=>stage.kind !== 'work');
+    let sameLoad = false;
+    const modeButton = document.createElement('button');
+    if(supportsSameLoad){
+      stages.push({
+        kind:'work', name:'Séries com a mesma carga', sets:2, reps:top?.reps ?? null,
+        weight:top?.weight ?? (positive(weight) ? weight : null), factor:1, sameLoad:true
+      });
+      modeButton.type = 'button';
+      modeButton.className = 'session-mode-button';
+      modeButton.textContent = 'Usar a mesma carga nas séries';
+      modeButton.setAttribute('aria-pressed','false');
+      element.appendChild(modeButton);
+    }
     const mobileButtons = document.createElement('div');
     mobileButtons.className = 'session-mobile-buttons';
     element.appendChild(mobileButtons);
     const rows = [];
-    for(const stage of defaults(steps, weight, settings)){
+    for(const stage of stages){
       const row = document.createElement('details');
       row.className = `session-stage session-${stage.kind}`;
+      row.hidden = Boolean(stage.sameLoad);
       const toggle = document.createElement('summary');
       toggle.className = 'session-toggle';
       const name = document.createElement('span');
@@ -67,7 +84,7 @@
         }
         mobileButton.setAttribute('aria-expanded', String(row.open));
       });
-      mobileButtons.appendChild(mobileButton);
+      if(!stage.sameLoad) mobileButtons.appendChild(mobileButton);
       toggle.append(name,status);
       row.appendChild(toggle);
       const content = document.createElement('div');
@@ -78,7 +95,7 @@
       const enabled = document.createElement('input');
       enabled.type = 'checkbox'; enabled.checked = true;
       title.append(enabled, document.createTextNode('Incluir esta etapa'));
-      content.appendChild(title);
+      if(!stage.sameLoad) content.appendChild(title);
       const fields = document.createElement('div');
       fields.className = 'session-fields';
       function field(label, value, step){
@@ -138,7 +155,7 @@
         }
         input.addEventListener('input',update); update(); content.appendChild(group);
       }
-      if(stage.kind === 'feeder') chips('Séries', [2,3], sets);
+      if(stage.kind === 'feeder') chips('Séries', [1,2,3], sets);
       chips('Repetições', [...(stage.kind === 'backoff' ? ['<8'] : []), ...Array.from({length:22},(_,i)=>i+4)], reps);
       enabled.addEventListener('change', ()=>{
         row.classList.toggle('session-disabled',!enabled.checked);
@@ -154,6 +171,16 @@
     note.className = 'session-note';
     note.textContent = 'Ajuste cada etapa realizada. Os atalhos vão de 4 a 25; o campo aceita outros valores. Séries com repetições e cargas diferentes devem ser cadastradas como etapas separadas na edição do exercício.';
     element.appendChild(note);
+    modeButton.onclick = ()=>{
+      sameLoad = !sameLoad;
+      modeButton.setAttribute('aria-pressed',String(sameLoad));
+      mobileButtons.hidden = sameLoad;
+      for(const {stage,row} of rows){
+        row.hidden = Boolean(stage.sameLoad) !== sameLoad;
+        row.open = sameLoad && Boolean(stage.sameLoad);
+      }
+      onModeChange?.(sameLoad);
+    };
     return {
       element,
       setWeight(value){
@@ -163,13 +190,12 @@
         }
       },
       read(){
-        for(const row of rows){
-          if(row.enabled.checked){
-            const invalid = [row.sets,row.reps,row.load].find(input=>!input.checkValidity());
-            if(invalid){ row.row.open = true; invalid.reportValidity(); return null; }
-          }
+        const activeRows = rows.filter(({stage,enabled})=>Boolean(stage.sameLoad) === sameLoad && enabled.checked);
+        for(const row of activeRows){
+          const invalid = [row.sets,row.reps,row.load].find(input=>!input.checkValidity());
+          if(invalid){ row.row.open = true; invalid.reportValidity(); return null; }
         }
-        const stages = rows.filter(row=>row.enabled.checked).map(({stage,sets,reps,load})=>({
+        const stages = activeRows.map(({stage,sets,reps,load})=>({
           kind:stage.kind, name:stage.name, sets:Number(sets.value), reps:Number(reps.value), weight:Number(load.value)
         }));
         return totals(stages) ? stages : null;
