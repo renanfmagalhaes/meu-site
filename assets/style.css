@@ -705,8 +705,13 @@ body.travar-scroll {
     width: min(100%, 360px);
 }
 .site-countdown {
-    color: #eadfca;
-    font-size: 1.35rem;
+    padding: 10px 16px;
+    border: 1px solid #806744;
+    border-radius: 8px;
+    background: #2c2218;
+    color: #f2c77d;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: clamp(0.95rem, 3vw, 1.2rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }

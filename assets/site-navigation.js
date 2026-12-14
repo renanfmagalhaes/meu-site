@@ -17,13 +17,10 @@
     const audio = player.querySelector("audio");
     audio.src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
 
-    const countdown = document.createElement("section");
-    countdown.setAttribute("aria-labelledby", "site-countdown-title");
-    countdown.innerHTML = `
-        <h2 id="site-countdown-title" class="home-label">Contagem regressiva para <time datetime="2028-01-20">20/01/2028</time></h2>
-        <p class="site-countdown" role="timer"></p>
-    `;
-    const timer = countdown.querySelector("[role=timer]");
+    const timer = document.createElement("p");
+    timer.className = "site-countdown";
+    timer.setAttribute("role", "timer");
+    timer.setAttribute("aria-label", "Tempo restante até 20 de janeiro de 2028");
     const deadline = Date.parse("2028-01-20T00:00:00-03:00");
     let countdownInterval;
     function updateCountdown() {
@@ -44,7 +41,7 @@
 
     const siteTools = document.createElement("div");
     siteTools.className = "site-tools";
-    siteTools.append(player, countdown);
+    siteTools.append(player, timer);
     document.querySelector("main").before(siteTools);
 
     function stopWaitingForInteraction() {
