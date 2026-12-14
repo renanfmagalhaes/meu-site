@@ -720,6 +720,13 @@ body.travar-scroll {
     .site-tools {
         grid-template-columns: minmax(0, 1fr);
     }
+    .site-countdown {
+        grid-row: 1;
+    }
+    .site-music {
+        justify-self: start;
+        width: 100%;
+    }
 }
 body:has(> .workout-page) {
     display: flex;
