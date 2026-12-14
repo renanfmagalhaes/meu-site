@@ -16,7 +16,36 @@
     `;
     const audio = player.querySelector("audio");
     audio.src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
-    document.querySelector("main").before(player);
+
+    const countdown = document.createElement("section");
+    countdown.setAttribute("aria-labelledby", "site-countdown-title");
+    countdown.innerHTML = `
+        <h2 id="site-countdown-title" class="home-label">Contagem regressiva para <time datetime="2028-01-20">20/01/2028</time></h2>
+        <p class="site-countdown" role="timer"></p>
+    `;
+    const timer = countdown.querySelector("[role=timer]");
+    const deadline = Date.parse("2028-01-20T00:00:00-03:00");
+    let countdownInterval;
+    function updateCountdown() {
+        const secondsLeft = Math.ceil((deadline - Date.now()) / 1000);
+        if (secondsLeft <= 0) {
+            timer.textContent = "Contagem encerrada.";
+            clearInterval(countdownInterval);
+            return;
+        }
+        const days = Math.floor(secondsLeft / 86400);
+        const hours = Math.floor(secondsLeft / 3600) % 24;
+        const minutes = Math.floor(secondsLeft / 60) % 60;
+        const seconds = secondsLeft % 60;
+        timer.textContent = `${days} ${days === 1 ? "dia" : "dias"} · ${hours}h ${minutes}min ${seconds}s`;
+    }
+    if (Date.now() < deadline) countdownInterval = setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    const siteTools = document.createElement("div");
+    siteTools.className = "site-tools";
+    siteTools.append(player, countdown);
+    document.querySelector("main").before(siteTools);
 
     function stopWaitingForInteraction() {
         document.removeEventListener("pointerup", playAfterInteraction, true);

@@ -690,14 +690,25 @@ body.travar-scroll {
 /* ===== Home: livro favorito + lista de últimos ===== */
 .home-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px}
 .home-label{font-family:var(--serif);font-style:italic;color:#9b8e78;margin-bottom:14px}
-.site-music {
+.site-tools {
+    width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    padding: 20px 40px 0;
+    padding: 20px clamp(16px, 4vw, 40px) 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 36px;
 }
 .site-music audio {
     display: block;
     width: min(100%, 360px);
+}
+.site-countdown {
+    color: #eadfca;
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 body:has(> .workout-page) {
     display: flex;
