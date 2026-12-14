@@ -131,5 +131,28 @@
     ],
     "date": "21/05/2023",
     "id": "top-gun-maverick"
+  },
+    {
+    "title": "Beleza Oculta",
+    "sinopse": "Howard entra em depressão após uma tragédia pessoal e passa a escrever cartas para a Morte, o Tempo e o Amor, algo que preocupa seus amigos. Mas o que parece impossível, se torna realidade quando essas três partes do universo decidem responder. Morte, Tempo e Amor vão tentar ensinar o valor da vida para Howard.",
+    "img": "https://image.tmdb.org/t/p/w500/l7rwGxhH2ZDaViuxzT0qMPfhfo3.jpg",
+    "rating": 10,
+    "tags": [
+      "#Drama",
+      "#Romance"
+    ],
+    "date": "15/12/2018",
+    "id": "beleza-oculta"
+  },
+  {
+    "title": "Reine Sobre Mim",
+    "sinopse": "Charlie Fineman perdeu sua família nos atentados de 11 de setembro de 2001 em Nova York. Ele procura apoio em um antigo amigo da faculdade, o dentista bem sucedido Alan Johnson, que também passa por problemas. Mesmo tendo família e emprego, muitas vezes Alan se sente bastante sozinho. Ao se ajudarem mutuamente, a vida de Charlie começa a melhorar bastante e o vínculo entre eles, perdido há algum tempo, volta a se fortalecer.",
+    "img": "https://image.tmdb.org/t/p/w500/ql93FK6AdUdX5cPNmwaHdp7diey.jpg",
+    "rating": 10,
+    "tags": [
+      "#Drama"
+    ],
+    "date": "22/03/2014",
+    "id": "reine-sobre-mim"
   }
 ]
