@@ -20,8 +20,8 @@
     const timer = document.createElement("p");
     timer.className = "site-countdown";
     timer.setAttribute("role", "timer");
-    timer.setAttribute("aria-label", "Tempo restante até 20 de janeiro de 2027");
-    const deadline = Date.parse("2027-01-20T00:00:00-03:00");
+    timer.setAttribute("aria-label", "Tempo restante até 20 de janeiro de 2028");
+    const deadline = Date.parse("2028-01-20T00:00:00-03:00");
     let countdownInterval;
     function updateCountdown() {
         const secondsLeft = Math.ceil((deadline - Date.now()) / 1000);
