@@ -31,16 +31,6 @@
     "id": "AnaLivia4anos"
   },
   {
-    "title":"Academia",
-    "sinopse": "A difença nas pernas deve ser por isso que tanto machuco",
-    "img": "assets/img/fotos/imagem4.png",
-    "tags": [
-      "#Academia"
-    ],
-    "date": "13/08/2026",
-    "id": "academia3"
-  },
-  {
     "title":"Dia dos Pais 26",
     "sinopse": "",
     "img": "assets/img/fotos/diadospais.jpg",
@@ -49,17 +39,6 @@
     ],
     "date": "09/08/2026",
     "id": "diadospais26"
-  },
-  {
-    "title":".",
-    "sinopse": ".",
-    "img": "assets/img/fotos/250826.jpg",
-    "tags": [
-      "#."
-    ],
-    "date": "21/08/2026",
-    "tamanho": "inteira",
-    "id": "250826.jpg"
   },
   {
     "title":"Raiz",
@@ -72,31 +51,11 @@
     "id": "k7220826"
   },
   {
-    "title":"Bruna Viola",
-    "sinopse": "...",
-    "img": "assets/img/fotos/3.png",
-    "tags": [
-      "#Show"
-    ],
-    "date": "22/08/2026",
-    "id": "showbrunaviola26"
-  },
-  {
   "title": "...",
   "sinopse": "",
   "youtube": "https://youtube.com/shorts/poNMWZZFrQE?feature=share",
   "tags": ["#Tag"],
   "date": "04/09/2026",
   "id": "video-04092026"
-},
-{
-    "title":"2020",
-    "sinopse": "...",
-    "img": "assets/img/fotos/14.jpg",
-    "tags": [
-      "#capoeira"
-    ],
-    "date": "05/09/2026",
-    "id": "capoeira2020"
-  }
+}
 ]
