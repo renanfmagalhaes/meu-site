@@ -352,5 +352,17 @@
     ],
     "date": "23/09/2024",
     "id": "familia-moderna"
+  },
+    {
+    "title": "Silo Season 1 - 3",
+    "sinopse": "Em um futuro destruído e tóxico, existe uma comunidade que vive dentro de um gigantesco silo subterrâneo com centenas de andares de profundidade. Lá, homens e mulheres vivem numa sociedade cheia de regras que acreditam existir para protegê-los.",
+    "img": "https://image.tmdb.org/t/p/w500/tVR4q9FazxJuCEpaYxiCijUlvM3.jpg",
+    "rating": 9.9,
+    "tags": [
+      "#Sci-Fi&Fantasy",
+      "#Drama"
+    ],
+    "date": "16/12/2026",
+    "id": "silo"
   }
 ]
