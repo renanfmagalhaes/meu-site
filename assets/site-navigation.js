@@ -1,4 +1,7 @@
 (() => {
+    // Altere para false para desativar o efeito de chuva no site todo.
+    const CHUVA_ATIVA = true;
+
     const siteRoot = new URL("../", document.currentScript.src);
     const sectionPaths = new Set([
         "", "index.html", "filmes.html", "series.html", "livros.html", "musicas.html",
@@ -43,6 +46,85 @@
     siteTools.className = "site-tools";
     siteTools.append(player, timer);
     document.querySelector("main").before(siteTools);
+
+    /** Inicia o efeito de chuva em tela cheia quando CHUVA_ATIVA for true. */
+    function iniciarChuva() {
+        if (!CHUVA_ATIVA) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "site-rain";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.append(canvas);
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let drops = [];
+
+        function createDrop(startAtTop = false) {
+            const depth = Math.random();
+            return {
+                x: Math.random() * (width + 120) - 60,
+                y: startAtTop ? -20 - Math.random() * 80 : Math.random() * height,
+                length: 12 + depth * 18,
+                speed: 420 + depth * 460,
+                wind: -45 - depth * 35,
+                alpha: 0.14 + depth * 0.24,
+                width: 0.7 + depth * 0.7
+            };
+        }
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const targetCount = Math.max(60, Math.min(180, Math.floor((width * height) / 11000)));
+            drops = Array.from({ length: targetCount }, () => createDrop(false));
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        let lastTime = performance.now();
+        function frame(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.lineCap = "round";
+
+            for (let i = 0; i < drops.length; i++) {
+                const d = drops[i];
+                d.x += d.wind * dt;
+                d.y += d.speed * dt;
+
+                if (d.y > height + 30 || d.x < -80) {
+                    drops[i] = createDrop(true);
+                    continue;
+                }
+
+                const dx = (d.wind / d.speed) * d.length;
+                ctx.beginPath();
+                ctx.moveTo(d.x, d.y);
+                ctx.lineTo(d.x + dx, d.y + d.length);
+                ctx.strokeStyle = `rgba(234, 223, 202, ${d.alpha})`;
+                ctx.lineWidth = d.width;
+                ctx.stroke();
+            }
+
+            requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+    }
+
+    iniciarChuva();
 
     function stopWaitingForInteraction() {
         document.removeEventListener("pointerup", playAfterInteraction, true);

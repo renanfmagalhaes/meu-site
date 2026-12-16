@@ -691,6 +691,7 @@ body.travar-scroll {
 .home-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px}
 .home-label{font-family:var(--serif);font-style:italic;color:#9b8e78;margin-bottom:14px}
 .card-favorito-label{font-family:var(--serif);font-style:italic;font-size:0.95rem;color:#c9a15b;margin:0;padding:10px 16px;border-bottom:1px solid #3a3126}
+.site-rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 .site-tools {
     width: 100%;
     max-width: 1400px;
