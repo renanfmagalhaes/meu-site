@@ -87,7 +87,11 @@ function cardHTML(item, options = {}) {
     const tamanho = String(item.tamanho || "").toLowerCase();
     const fotoInteira = respeitarTamanho && ["inteira", "real", "full"].includes(tamanho);
     const cardClasse = fotoInteira ? "media-card card-inteira" : "media-card";
-    const badge = showBadge ? `<span class="card-category">${badgeLabel}</span>` : "";
+    const badge = showBadge
+        ? `<span class="card-category">${badgeLabel}</span>`
+        : (category === "filmes" && item.favorito === true
+            ? `<span class="card-category">Filme favorito</span>`
+            : "");
     const platformBadge = item.platform
         ? `<span class="card-platform">🎮 ${item.platform}</span>`
         : "";
@@ -401,6 +405,11 @@ async function initCategoryPage(jsonPath, gridSelector, filtersSelector, categor
                 filtrarTag(e.target.dataset.tag, gridEl, filtersEl);
             }
         });
+
+        // Filme favorito: marque "favorito": true no filmes.json para fixá-lo como primeiro card.
+        if (categorySlug === "filmes") {
+            items.sort((a, b) => (b.favorito === true ? 1 : 0) - (a.favorito === true ? 1 : 0));
+        }
 
         // Renderiza os cards
         gridEl.innerHTML = items.map(item => cardHTML(item, { category: categorySlug, respeitarTamanho: true })).join("");
