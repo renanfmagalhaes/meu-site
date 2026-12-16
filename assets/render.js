@@ -87,11 +87,11 @@ function cardHTML(item, options = {}) {
     const tamanho = String(item.tamanho || "").toLowerCase();
     const fotoInteira = respeitarTamanho && ["inteira", "real", "full"].includes(tamanho);
     const cardClasse = fotoInteira ? "media-card card-inteira" : "media-card";
-    const badge = showBadge
-        ? `<span class="card-category">${badgeLabel}</span>`
-        : (category === "filmes" && item.favorito === true
-            ? `<span class="card-category">Filme favorito</span>`
-            : "");
+    const badge = showBadge ? `<span class="card-category">${badgeLabel}</span>` : "";
+    const favoritoLabel =
+        category === "filmes" && item.favorito === true
+            ? `<p class="card-favorito-label">Filme favorito</p>`
+            : "";
     const platformBadge = item.platform
         ? `<span class="card-platform">🎮 ${item.platform}</span>`
         : "";
@@ -118,6 +118,7 @@ function cardHTML(item, options = {}) {
 
     const cardInner = `
         <div class="${cardClasse}" data-tags="${tagsData}"${platformAttr}${yearAttr}>
+            ${favoritoLabel}
             <div class="card-image"${videoAttr}>
                 <img src="${imgSrc}" alt="${item.title}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentElement.classList.add('img-fallback');">
                 ${playIcon}
