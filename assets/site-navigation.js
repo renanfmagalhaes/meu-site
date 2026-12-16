@@ -54,6 +54,14 @@
         const canvas = document.createElement("canvas");
         canvas.className = "site-rain";
         canvas.setAttribute("aria-hidden", "true");
+        Object.assign(canvas.style, {
+            position: "fixed",
+            inset: "0",
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+            zIndex: "9999"
+        });
         document.body.append(canvas);
 
         const ctx = canvas.getContext("2d");
@@ -68,11 +76,11 @@
             return {
                 x: Math.random() * (width + 120) - 60,
                 y: startAtTop ? -20 - Math.random() * 80 : Math.random() * height,
-                length: 12 + depth * 18,
-                speed: 420 + depth * 460,
-                wind: -45 - depth * 35,
-                alpha: 0.14 + depth * 0.24,
-                width: 0.7 + depth * 0.7
+                length: 16 + depth * 24,
+                speed: 480 + depth * 480,
+                wind: -50 - depth * 35,
+                alpha: 0.25 + depth * 0.35,
+                width: 1 + depth * 1.2
             };
         }
 
@@ -84,7 +92,7 @@
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const targetCount = Math.max(60, Math.min(180, Math.floor((width * height) / 11000)));
+            const targetCount = Math.max(80, Math.min(240, Math.floor((width * height) / 7500)));
             drops = Array.from({ length: targetCount }, () => createDrop(false));
         }
 
