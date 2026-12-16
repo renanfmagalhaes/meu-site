@@ -155,5 +155,18 @@
     ],
     "date": "22/03/2014",
     "id": "reine-sobre-mim"
+  },
+    {
+    "title": "Túmulo dos Vagalumes",
+    "sinopse": "Em meio aos bombardeios que devastam o Japão nos últimos meses da Segunda Guerra Mundial, dois irmãos, Seita e Setsuko, lutam para sobreviver em uma realidade marcada pela fome, pelo abandono e pela perda.",
+    "img": "https://image.tmdb.org/t/p/w500/bhPpSMKqabTXp4LuBRtK8Ndme3W.jpg",
+    "rating": 8.5,
+    "tags": [
+      "#Animação",
+      "#Drama",
+      "#Guerra"
+    ],
+    "date": "16/12/2026",
+    "id": "tumulo-dos-vagalumes"
   }
 ]
