@@ -14,7 +14,7 @@
     player.className = "site-music";
     player.setAttribute("aria-labelledby", "site-music-title");
     player.innerHTML = `
-        <h2 id="site-music-title" class="home-label">Yellow</h2>
+        <h2 id="site-music-title" class="home-label">Olhe para o espelho</h2>
         <audio controls loop aria-labelledby="site-music-title"></audio>
     `;
     const audio = player.querySelector("audio");
