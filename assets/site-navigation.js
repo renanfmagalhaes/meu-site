@@ -14,11 +14,11 @@
     player.className = "site-music";
     player.setAttribute("aria-labelledby", "site-music-title");
     player.innerHTML = `
-        <h2 id="site-music-title" class="home-label">O Anjo Mais Velho · O Teatro Mágico</h2>
+        <h2 id="site-music-title" class="home-label">Yellow</h2>
         <audio controls loop aria-labelledby="site-music-title"></audio>
     `;
     const audio = player.querySelector("audio");
-    audio.src = new URL("assets/audio/o-anjo-mais-velho.mp3", siteRoot);
+    audio.src = new URL("assets/audio/yellow.mp3", siteRoot);
 
     const timer = document.createElement("p");
     timer.className = "site-countdown";
