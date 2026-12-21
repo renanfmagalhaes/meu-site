@@ -173,7 +173,13 @@
         welcome.className = "site-welcome";
         welcome.setAttribute("aria-labelledby", "site-welcome-message");
         welcome.innerHTML = `
-            <p id="site-welcome-message">Não subestime: eu já queimei o barco comigo dentro para me forçar a nadar.</p>
+            <svg width="120" height="86" viewBox="0 0 120 86" role="img" aria-label="Barco em chamas">
+                <path fill="#ed783f" d="M36 52c-11-13 4-21 2-33 8 4 10 11 10 17 9-9 2-19 12-30-1 13 13 17 13 31 6-4 8-10 7-16 10 8 14 20 6 31Z"/>
+                <path fill="#ffd17c" d="M48 52c-3-8 4-12 6-19 4 4 4 8 4 10 6-4 8-10 7-16 8 7 12 17 7 25Z"/>
+                <path fill="#986042" stroke="#e8b682" stroke-width="2" stroke-linejoin="round" d="M17 50h86L87 69H34Z"/>
+                <path fill="none" stroke="#7ba7b6" stroke-width="2" stroke-linecap="round" d="M10 74q8-4 16 0t16 0t16 0t16 0t16 0t16 0 M30 81q8-4 16 0t16 0t16 0t16 0"/>
+            </svg>
+            <p id="site-welcome-message">Queime o barco</p>
             <button type="button" autofocus>Entrar</button>
         `;
         document.body.append(welcome);
