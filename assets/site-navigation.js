@@ -370,10 +370,10 @@
 
             const diag = Math.hypot(width, height);
             const ignitions = [
-                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.78, maxR: diag * 0.85, r: 0 },
-                { cx: width * 0.12, cy: height * 0.90, start: 0.13, end: 0.82, maxR: diag * 0.78, r: 0 },
-                { cx: width * 0.88, cy: height * 0.86, start: 0.20, end: 0.84, maxR: diag * 0.78, r: 0 },
-                { cx: width * 0.16, cy: height * 0.24, start: 0.26, end: 0.86, maxR: diag * 0.72, r: 0 }
+                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.84, maxR: diag * 0.85, r: 0 },
+                { cx: width * 0.12, cy: height * 0.90, start: 0.16, end: 0.86, maxR: diag * 0.78, r: 0 },
+                { cx: width * 0.88, cy: height * 0.86, start: 0.25, end: 0.88, maxR: diag * 0.78, r: 0 },
+                { cx: width * 0.16, cy: height * 0.24, start: 0.34, end: 0.90, maxR: diag * 0.72, r: 0 }
             ];
 
             const ringRefs = createBurnOverlay(width, height, ignitions.length);
@@ -398,11 +398,11 @@
                 flames.push({
                     x,
                     y,
-                    vx: (Math.random() - 0.5) * 36 * scale,
-                    vy: -(48 + Math.random() * 92) * scale,
+                    vx: (Math.random() - 0.5) * 28 * scale,
+                    vy: -(34 + Math.random() * 64) * scale,
                     size: (7 + Math.random() * 13) * scale,
                     age: 0,
-                    life: 0.22 + Math.random() * 0.28,
+                    life: 0.32 + Math.random() * 0.36,
                     wobble: Math.random() * Math.PI * 2
                 });
             }
@@ -411,12 +411,12 @@
                 sparks.push({
                     x,
                     y,
-                    vx: (Math.random() - 0.5) * 58,
-                    vy: -(85 + Math.random() * 140),
+                    vx: (Math.random() - 0.5) * 44,
+                    vy: -(60 + Math.random() * 98),
                     size: 1.1 + Math.random() * 2.1,
                     age: 0,
-                    life: 0.45 + Math.random() * 0.65,
-                    freq: 4 + Math.random() * 6,
+                    life: 0.65 + Math.random() * 0.85,
+                    freq: 3.5 + Math.random() * 5,
                     phase: Math.random() * Math.PI * 2,
                     hot: Math.random() > 0.35
                 });
@@ -432,14 +432,14 @@
                 ashes.push({
                     x,
                     y,
-                    vx: (Math.random() - 0.45) * 44,
-                    vy: -(24 + Math.random() * 62),
+                    vx: (Math.random() - 0.45) * 32,
+                    vy: -(18 + Math.random() * 44),
                     size: 2.8 + Math.random() * 5.2,
                     rot: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 5,
+                    vRot: (Math.random() - 0.5) * 3.5,
                     age: 0,
-                    life: 0.65 + Math.random() * 0.75,
-                    glowing: Math.random() < 0.22,
+                    life: 0.9 + Math.random() * 0.9,
+                    glowing: Math.random() < 0.25,
                     vertices
                 });
             }
@@ -457,7 +457,7 @@
                 spawnAsh(boatX + (Math.random() - 0.5) * 48, boatY + (Math.random() - 0.5) * 14);
             }
 
-            const totalDuration = 1700;
+            const totalDuration = 4200;
             const startTime = performance.now();
             let lastTime = startTime;
             let backdropFading = false;
@@ -468,9 +468,9 @@
                 const dt = Math.min((now - lastTime) / 1000, 0.05);
                 lastTime = now;
 
-                const burnProgress = Math.min(progress / 0.78, 1);
-                const tailAlpha = progress > 0.80 ? Math.max(0, 1 - (progress - 0.80) / 0.20) : 1;
-                if (!backdropFading && progress >= 0.55) {
+                const burnProgress = Math.min(progress / 0.88, 1);
+                const tailAlpha = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.14) : 1;
+                if (!backdropFading && progress >= 0.72) {
                     backdropFading = true;
                     welcome.classList.add("is-fading-backdrop");
                 }
@@ -479,7 +479,8 @@
                 for (let i = 0; i < ignitions.length; i++) {
                     const ig = ignitions[i];
                     const local = Math.max(0, Math.min((progress - ig.start) / (ig.end - ig.start), 1));
-                    const eased = local * local * (3 - 2 * local);
+                    const slowStart = Math.pow(local, 1.25);
+                    const eased = slowStart * slowStart * (3 - 2 * slowStart);
                     ig.r = ig.maxR * eased;
 
                     const refs = ringRefs[i];
@@ -502,19 +503,19 @@
                 }
 
                 // O papel se curva levemente com o calor e escurece antes de sumir por completo.
-                const fadeTail = progress > 0.68 ? Math.max(0, 1 - (progress - 0.68) / 0.12) : 1;
+                const fadeTail = progress > 0.80 ? Math.max(0, 1 - (progress - 0.80) / 0.10) : 1;
                 paper.style.opacity = fadeTail.toFixed(3);
                 paper.style.transform = `translateY(${(-burnProgress * 10).toFixed(2)}px) scale(${(1 - burnProgress * 0.045).toFixed(4)}) rotate(${(Math.sin(burnProgress * 5) * 0.6).toFixed(2)}deg)`;
                 paper.style.filter = `sepia(${Math.min(0.68, burnProgress * 0.85).toFixed(3)}) brightness(${(1 - burnProgress * 0.2).toFixed(3)}) contrast(${(1 + burnProgress * 0.15).toFixed(3)})`;
 
                 // Emite chamas, faíscas e cinzas apenas nas bordas do papel que ainda está queimando.
-                if (progress < 0.78) {
+                if (progress < 0.86) {
                     const currentRect = paper.getBoundingClientRect();
                     for (let i = 0; i < ignitions.length; i++) {
                         const ig = ignitions[i];
                         if (ig.r < 3 || ig.r > ig.maxR * 0.94) continue;
 
-                        for (let s = 0; s < 7; s++) {
+                        for (let s = 0; s < 5; s++) {
                             const angle = Math.random() * Math.PI * 2;
                             const px = ig.cx + Math.cos(angle) * ig.r + (Math.random() - 0.5) * 14;
                             const py = ig.cy + Math.sin(angle) * ig.r + (Math.random() - 0.5) * 14;
