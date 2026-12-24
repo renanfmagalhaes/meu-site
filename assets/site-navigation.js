@@ -457,7 +457,7 @@
                 spawnAsh(boatX + (Math.random() - 0.5) * 48, boatY + (Math.random() - 0.5) * 14);
             }
 
-            const totalDuration = 2800;
+            const totalDuration = 5800;
             const startTime = performance.now();
             let lastTime = startTime;
             let backdropFading = false;
@@ -470,7 +470,7 @@
 
                 const burnProgress = Math.min(progress / 0.88, 1);
                 const tailAlpha = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.14) : 1;
-                if (!backdropFading && progress >= 0.66) {
+                if (!backdropFading && progress >= 0.74) {
                     backdropFading = true;
                     welcome.classList.add("is-fading-backdrop");
                 }
