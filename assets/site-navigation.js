@@ -169,30 +169,511 @@
         enablePlaybackFallback();
         tryToPlay();
     } else {
+        function buildWavyPaperPath(w, h) {
+            const padX = w * (14 / 460);
+            const padY = h * (14 / 300);
+            const ampX = w * (6.5 / 460);
+            const ampY = h * (6.5 / 300);
+            const left = padX;
+            const right = w - padX;
+            const top = padY;
+            const bottom = h - padY;
+            const hWaves = 10;
+            const vWaves = 7;
+
+            const pts = [];
+            for (let i = 0; i < hWaves; i++) {
+                const x = left + (right - left) * (i / hWaves);
+                const y = top + (i % 2 === 0 ? -1 : 1) * ampY * (0.8 + 0.25 * Math.sin(i * 1.7));
+                pts.push({ x, y });
+            }
+            for (let i = 0; i < vWaves; i++) {
+                const y = top + (bottom - top) * (i / vWaves);
+                const x = right + (i % 2 === 0 ? 1 : -1) * ampX * (0.8 + 0.25 * Math.cos(i * 1.9));
+                pts.push({ x, y });
+            }
+            for (let i = 0; i < hWaves; i++) {
+                const x = right - (right - left) * (i / hWaves);
+                const y = bottom + (i % 2 === 0 ? 1 : -1) * ampY * (0.8 + 0.25 * Math.sin(i * 1.5 + 0.7));
+                pts.push({ x, y });
+            }
+            for (let i = 0; i < vWaves; i++) {
+                const y = bottom - (bottom - top) * (i / vWaves);
+                const x = left + (i % 2 === 0 ? -1 : 1) * ampX * (0.8 + 0.25 * Math.cos(i * 1.6 + 0.4));
+                pts.push({ x, y });
+            }
+
+            const mid = (a, b) => `${((a.x + b.x) / 2).toFixed(2)} ${((a.y + b.y) / 2).toFixed(2)}`;
+            let d = `M ${mid(pts[pts.length - 1], pts[0])}`;
+            for (let i = 0; i < pts.length; i++) {
+                const curr = pts[i];
+                const next = pts[(i + 1) % pts.length];
+                d += ` Q ${curr.x.toFixed(2)} ${curr.y.toFixed(2)}, ${mid(curr, next)}`;
+            }
+            return d + " Z";
+        }
+
+        const sheetPath = buildWavyPaperPath(460, 300);
         const welcome = document.createElement("dialog");
         welcome.className = "site-welcome";
         welcome.setAttribute("aria-labelledby", "site-welcome-message");
         welcome.innerHTML = `
-            <svg width="120" height="86" viewBox="0 0 120 86" role="img" aria-label="Barco em chamas">
-                <path fill="#ed783f" d="M36 52c-11-13 4-21 2-33 8 4 10 11 10 17 9-9 2-19 12-30-1 13 13 17 13 31 6-4 8-10 7-16 10 8 14 20 6 31Z"/>
-                <path fill="#ffd17c" d="M48 52c-3-8 4-12 6-19 4 4 4 8 4 10 6-4 8-10 7-16 8 7 12 17 7 25Z"/>
-                <path fill="#986042" stroke="#e8b682" stroke-width="2" stroke-linejoin="round" d="M17 50h86L87 69H34Z"/>
-                <path fill="none" stroke="#7ba7b6" stroke-width="2" stroke-linecap="round" d="M10 74q8-4 16 0t16 0t16 0t16 0t16 0t16 0 M30 81q8-4 16 0t16 0t16 0t16 0"/>
-            </svg>
-            <p id="site-welcome-message">Queime o barco</p>
-            <button type="button" autofocus>Entrar</button>
+            <canvas class="site-welcome-fire" aria-hidden="true"></canvas>
+            <div class="site-welcome-paper">
+                <svg class="site-welcome-sheet" viewBox="0 0 460 300" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="site-welcome-paper-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f3e5c8" />
+                            <stop offset="55%" stop-color="#ead7b0" />
+                            <stop offset="100%" stop-color="#dcc292" />
+                        </linearGradient>
+                        <radialGradient id="site-welcome-paper-vignette" cx="50%" cy="48%" r="65%">
+                            <stop offset="58%" stop-color="#fff8e8" stop-opacity="0" />
+                            <stop offset="100%" stop-color="#9e7643" stop-opacity="0.34" />
+                        </radialGradient>
+                        <filter id="site-welcome-paper-grain" x="0%" y="0%" width="100%" height="100%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="4" result="grain" />
+                            <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.31  0 0 0 0 0.16  0 0 0 0.06 0" in="grain" result="tinted" />
+                            <feComposite in="tinted" in2="SourceGraphic" operator="in" result="clippedGrain" />
+                            <feMerge>
+                                <feMergeNode in="SourceGraphic" />
+                                <feMergeNode in="clippedGrain" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <g filter="url(#site-welcome-paper-grain)">
+                        <path d="${sheetPath}" fill="url(#site-welcome-paper-grad)" stroke="#b89460" stroke-width="2" />
+                        <path d="${sheetPath}" fill="url(#site-welcome-paper-vignette)" />
+                    </g>
+                </svg>
+                <svg class="site-welcome-boat" width="120" height="86" viewBox="0 0 120 86" role="img" aria-label="Barco em chamas">
+                    <path fill="#ed783f" d="M36 52c-11-13 4-21 2-33 8 4 10 11 10 17 9-9 2-19 12-30-1 13 13 17 13 31 6-4 8-10 7-16 10 8 14 20 6 31Z"/>
+                    <path fill="#ffd17c" d="M48 52c-3-8 4-12 6-19 4 4 4 8 4 10 6-4 8-10 7-16 8 7 12 17 7 25Z"/>
+                    <path fill="#986042" stroke="#e8b682" stroke-width="2" stroke-linejoin="round" d="M17 50h86L87 69H34Z"/>
+                    <path fill="none" stroke="#7ba7b6" stroke-width="2" stroke-linecap="round" d="M10 74q8-4 16 0t16 0t16 0t16 0t16 0t16 0 M30 81q8-4 16 0t16 0t16 0t16 0"/>
+                </svg>
+                <p id="site-welcome-message">Queime o barco</p>
+                <button type="button" autofocus>Entrar</button>
+            </div>
         `;
         document.body.append(welcome);
-        welcome.querySelector("button").addEventListener("click", () => {
+
+        const paper = welcome.querySelector(".site-welcome-paper");
+        const enterButton = welcome.querySelector("button");
+        const fireCanvas = welcome.querySelector(".site-welcome-fire");
+        let isBurning = false;
+        let burnAnimationId = 0;
+        let stopFireResize = null;
+
+        function closeWelcome() {
+            if (burnAnimationId) {
+                cancelAnimationFrame(burnAnimationId);
+                burnAnimationId = 0;
+            }
+            if (stopFireResize) {
+                stopFireResize();
+                stopFireResize = null;
+            }
+            if (welcome.open) welcome.close();
+        }
+
+        function createBurnOverlay(width, height, ignitionCount) {
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNS, "svg");
+            svg.setAttribute("class", "site-welcome-burn-overlay");
+            svg.setAttribute("aria-hidden", "true");
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+            const seed = Math.floor(Math.random() * 100);
+            const pad = 80;
+            const filterAttrs = `filterUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${width + pad * 2}" height="${height + pad * 2}"`;
+            svg.innerHTML = `
+                <defs>
+                    <filter id="site-welcome-turbulence" ${filterAttrs}>
+                        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="4" seed="${seed}" result="noise" />
+                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G" />
+                    </filter>
+                    <filter id="site-welcome-ember-glow" ${filterAttrs}>
+                        <feGaussianBlur stdDeviation="4" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                    <mask id="site-welcome-paper-mask" maskUnits="userSpaceOnUse" x="${-pad}" y="${-pad}" width="${width + pad * 2}" height="${height + pad * 2}">
+                        <path d="${buildWavyPaperPath(width, height)}" fill="white" stroke="white" stroke-width="2" />
+                        <g class="burn-mask-holes" filter="url(#site-welcome-turbulence)"></g>
+                    </mask>
+                </defs>
+                <g mask="url(#site-welcome-paper-mask)">
+                    <g filter="url(#site-welcome-turbulence)">
+                        <g class="burn-scorch-rings"></g>
+                        <g class="burn-ember-rings" filter="url(#site-welcome-ember-glow)"></g>
+                        <g class="burn-filament-rings"></g>
+                    </g>
+                </g>
+            `;
+
+            const maskGroup = svg.querySelector(".burn-mask-holes");
+            const scorchGroup = svg.querySelector(".burn-scorch-rings");
+            const emberGroup = svg.querySelector(".burn-ember-rings");
+            const filamentGroup = svg.querySelector(".burn-filament-rings");
+
+            const ringRefs = [];
+            for (let i = 0; i < ignitionCount; i++) {
+                const maskHole = document.createElementNS(svgNS, "circle");
+                maskHole.setAttribute("fill", "black");
+                maskHole.setAttribute("r", "0");
+
+                const scorch = document.createElementNS(svgNS, "circle");
+                scorch.setAttribute("fill", "#140904");
+                scorch.setAttribute("opacity", "0.94");
+                scorch.setAttribute("r", "0");
+
+                const ember = document.createElementNS(svgNS, "circle");
+                ember.setAttribute("fill", "none");
+                ember.setAttribute("stroke", "#ff5c16");
+                ember.setAttribute("stroke-width", "10");
+                ember.setAttribute("r", "0");
+
+                const filament = document.createElementNS(svgNS, "circle");
+                filament.setAttribute("fill", "none");
+                filament.setAttribute("stroke", "#ffe194");
+                filament.setAttribute("stroke-width", "3.5");
+                filament.setAttribute("r", "0");
+
+                maskGroup.append(maskHole);
+                scorchGroup.append(scorch);
+                emberGroup.append(ember);
+                filamentGroup.append(filament);
+                ringRefs.push({ maskHole, scorch, ember, filament });
+            }
+
+            paper.append(svg);
+            return ringRefs;
+        }
+
+        function burnWelcomeDialog() {
+            if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+                closeWelcome();
+                return;
+            }
+
+            const ctx = fireCanvas.getContext("2d");
+            let paperRect = paper.getBoundingClientRect();
+            const width = Math.max(1, Math.round(paperRect.width));
+            const height = Math.max(1, Math.round(paperRect.height));
+            if (!ctx || width <= 1 || height <= 1) {
+                closeWelcome();
+                return;
+            }
+
+            const diag = Math.hypot(width, height);
+            const ignitions = [
+                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.78, maxR: diag * 0.85, r: 0 },
+                { cx: width * 0.12, cy: height * 0.90, start: 0.13, end: 0.82, maxR: diag * 0.78, r: 0 },
+                { cx: width * 0.88, cy: height * 0.86, start: 0.20, end: 0.84, maxR: diag * 0.78, r: 0 },
+                { cx: width * 0.16, cy: height * 0.24, start: 0.26, end: 0.86, maxR: diag * 0.72, r: 0 }
+            ];
+
+            const ringRefs = createBurnOverlay(width, height, ignitions.length);
+            paper.classList.add("is-burning");
+
+            function syncCanvasSize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                fireCanvas.width = Math.floor(window.innerWidth * dpr);
+                fireCanvas.height = Math.floor(window.innerHeight * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                paperRect = paper.getBoundingClientRect();
+            }
+            syncCanvasSize();
+            window.addEventListener("resize", syncCanvasSize);
+            stopFireResize = () => window.removeEventListener("resize", syncCanvasSize);
+
+            const flames = [];
+            const sparks = [];
+            const ashes = [];
+
+            function spawnFlame(x, y, scale = 1) {
+                flames.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 36 * scale,
+                    vy: -(48 + Math.random() * 92) * scale,
+                    size: (7 + Math.random() * 13) * scale,
+                    age: 0,
+                    life: 0.22 + Math.random() * 0.28,
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+
+            function spawnSpark(x, y) {
+                sparks.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 58,
+                    vy: -(85 + Math.random() * 140),
+                    size: 1.1 + Math.random() * 2.1,
+                    age: 0,
+                    life: 0.45 + Math.random() * 0.65,
+                    freq: 4 + Math.random() * 6,
+                    phase: Math.random() * Math.PI * 2,
+                    hot: Math.random() > 0.35
+                });
+            }
+
+            function spawnAsh(x, y) {
+                const sides = 4 + Math.floor(Math.random() * 2);
+                const vertices = Array.from({ length: sides }, (_, idx) => {
+                    const angle = (idx / sides) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+                    const dist = 0.55 + Math.random() * 0.55;
+                    return { x: Math.cos(angle) * dist, y: Math.sin(angle) * dist };
+                });
+                ashes.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.45) * 44,
+                    vy: -(24 + Math.random() * 62),
+                    size: 2.8 + Math.random() * 5.2,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 5,
+                    age: 0,
+                    life: 0.65 + Math.random() * 0.75,
+                    glowing: Math.random() < 0.22,
+                    vertices
+                });
+            }
+
+            // Explosão inicial de fogo saindo do barco ao clicar em Entrar.
+            const boatX = paperRect.left + width * 0.5;
+            const boatY = paperRect.top + 52;
+            for (let i = 0; i < 32; i++) {
+                spawnFlame(boatX + (Math.random() - 0.5) * 56, boatY + (Math.random() - 0.5) * 20, 1.25);
+            }
+            for (let i = 0; i < 24; i++) {
+                spawnSpark(boatX + (Math.random() - 0.5) * 54, boatY + (Math.random() - 0.5) * 18);
+            }
+            for (let i = 0; i < 10; i++) {
+                spawnAsh(boatX + (Math.random() - 0.5) * 48, boatY + (Math.random() - 0.5) * 14);
+            }
+
+            const totalDuration = 1700;
+            const startTime = performance.now();
+            let lastTime = startTime;
+            let backdropFading = false;
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / totalDuration, 1);
+                const dt = Math.min((now - lastTime) / 1000, 0.05);
+                lastTime = now;
+
+                const burnProgress = Math.min(progress / 0.78, 1);
+                const tailAlpha = progress > 0.80 ? Math.max(0, 1 - (progress - 0.80) / 0.20) : 1;
+                if (!backdropFading && progress >= 0.55) {
+                    backdropFading = true;
+                    welcome.classList.add("is-fading-backdrop");
+                }
+
+                // Atualiza os furos orgânicos do papel e suas bordas em brasa.
+                for (let i = 0; i < ignitions.length; i++) {
+                    const ig = ignitions[i];
+                    const local = Math.max(0, Math.min((progress - ig.start) / (ig.end - ig.start), 1));
+                    const eased = local * local * (3 - 2 * local);
+                    ig.r = ig.maxR * eased;
+
+                    const refs = ringRefs[i];
+                    const visible = ig.r > 0.5 ? 1 : 0;
+                    refs.maskHole.setAttribute("cx", ig.cx.toFixed(1));
+                    refs.maskHole.setAttribute("cy", ig.cy.toFixed(1));
+                    refs.maskHole.setAttribute("r", ig.r.toFixed(1));
+
+                    refs.scorch.setAttribute("cx", ig.cx.toFixed(1));
+                    refs.scorch.setAttribute("cy", ig.cy.toFixed(1));
+                    refs.scorch.setAttribute("r", (visible ? ig.r + 16 : 0).toFixed(1));
+
+                    refs.ember.setAttribute("cx", ig.cx.toFixed(1));
+                    refs.ember.setAttribute("cy", ig.cy.toFixed(1));
+                    refs.ember.setAttribute("r", (visible ? ig.r + 5 : 0).toFixed(1));
+
+                    refs.filament.setAttribute("cx", ig.cx.toFixed(1));
+                    refs.filament.setAttribute("cy", ig.cy.toFixed(1));
+                    refs.filament.setAttribute("r", (visible ? ig.r + 1.5 : 0).toFixed(1));
+                }
+
+                // O papel se curva levemente com o calor e escurece antes de sumir por completo.
+                const fadeTail = progress > 0.68 ? Math.max(0, 1 - (progress - 0.68) / 0.12) : 1;
+                paper.style.opacity = fadeTail.toFixed(3);
+                paper.style.transform = `translateY(${(-burnProgress * 10).toFixed(2)}px) scale(${(1 - burnProgress * 0.045).toFixed(4)}) rotate(${(Math.sin(burnProgress * 5) * 0.6).toFixed(2)}deg)`;
+                paper.style.filter = `sepia(${Math.min(0.68, burnProgress * 0.85).toFixed(3)}) brightness(${(1 - burnProgress * 0.2).toFixed(3)}) contrast(${(1 + burnProgress * 0.15).toFixed(3)})`;
+
+                // Emite chamas, faíscas e cinzas apenas nas bordas do papel que ainda está queimando.
+                if (progress < 0.78) {
+                    const currentRect = paper.getBoundingClientRect();
+                    for (let i = 0; i < ignitions.length; i++) {
+                        const ig = ignitions[i];
+                        if (ig.r < 3 || ig.r > ig.maxR * 0.94) continue;
+
+                        for (let s = 0; s < 7; s++) {
+                            const angle = Math.random() * Math.PI * 2;
+                            const px = ig.cx + Math.cos(angle) * ig.r + (Math.random() - 0.5) * 14;
+                            const py = ig.cy + Math.sin(angle) * ig.r + (Math.random() - 0.5) * 14;
+                            if (px < -10 || px > width + 10 || py < -10 || py > height + 10) continue;
+
+                            let insideAnotherHole = false;
+                            for (let j = 0; j < ignitions.length; j++) {
+                                if (j === i) continue;
+                                const other = ignitions[j];
+                                if (other.r - Math.hypot(px - other.cx, py - other.cy) > 10) {
+                                    insideAnotherHole = true;
+                                    break;
+                                }
+                            }
+                            if (insideAnotherHole) continue;
+
+                            const vx = currentRect.left + px;
+                            const vy = currentRect.top + py;
+                            spawnFlame(vx, vy, 0.85 + Math.random() * 0.45);
+                            if (Math.random() < 0.65) spawnSpark(vx, vy);
+                            if (Math.random() < 0.55) spawnAsh(vx, vy);
+                        }
+                    }
+                }
+
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                // Brilho quente das chamas iluminando o papel em combustão.
+                const glowAlpha = Math.sin(Math.min(progress / 0.85, 1) * Math.PI) * 0.24 * tailAlpha;
+                if (glowAlpha > 0.005) {
+                    const gx = paperRect.left + width * 0.5;
+                    const gy = paperRect.top + height * 0.5;
+                    const glow = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.max(width, height) * 0.85);
+                    glow.addColorStop(0, `rgba(255, 130, 35, ${glowAlpha.toFixed(3)})`);
+                    glow.addColorStop(0.55, `rgba(220, 65, 12, ${(glowAlpha * 0.45).toFixed(3)})`);
+                    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+                    ctx.fillStyle = glow;
+                    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+                }
+
+                // Desenha cinzas primeiro, depois chamas e faíscas em modo aditivo.
+                for (let i = ashes.length - 1; i >= 0; i--) {
+                    const a = ashes[i];
+                    a.age += dt;
+                    if (a.age >= a.life) {
+                        ashes.splice(i, 1);
+                        continue;
+                    }
+                    const k = a.age / a.life;
+                    a.vx += Math.sin(a.age * 5 + a.rot) * 18 * dt;
+                    a.x += a.vx * dt;
+                    a.y += a.vy * dt;
+                    a.rot += a.vRot * dt;
+
+                    const alpha = (1 - k) * 0.85 * tailAlpha;
+                    const scale = a.size * (1 - k * 0.45);
+                    ctx.save();
+                    ctx.translate(a.x, a.y);
+                    ctx.rotate(a.rot);
+                    ctx.fillStyle = a.glowing && k < 0.45
+                        ? `rgba(215, 92, 24, ${alpha.toFixed(3)})`
+                        : `rgba(34, 27, 21, ${alpha.toFixed(3)})`;
+                    ctx.beginPath();
+                    for (let v = 0; v < a.vertices.length; v++) {
+                        const pt = a.vertices[v];
+                        if (v === 0) ctx.moveTo(pt.x * scale, pt.y * scale);
+                        else ctx.lineTo(pt.x * scale, pt.y * scale);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.save();
+                ctx.globalCompositeOperation = "lighter";
+
+                for (let i = flames.length - 1; i >= 0; i--) {
+                    const f = flames[i];
+                    f.age += dt;
+                    if (f.age >= f.life) {
+                        flames.splice(i, 1);
+                        continue;
+                    }
+                    const k = f.age / f.life;
+                    f.x += (f.vx + Math.sin(f.age * 14 + f.wobble) * 18) * dt;
+                    f.y += f.vy * dt;
+                    const r = f.size * (1 - k * 0.35);
+                    const alpha = (1 - k) * 0.62 * tailAlpha;
+
+                    const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+                    grad.addColorStop(0, `rgba(255, 244, 188, ${alpha.toFixed(3)})`);
+                    grad.addColorStop(0.45, `rgba(255, 118, 28, ${(alpha * 0.8).toFixed(3)})`);
+                    grad.addColorStop(1, "rgba(180, 32, 0, 0)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const s = sparks[i];
+                    s.age += dt;
+                    if (s.age >= s.life) {
+                        sparks.splice(i, 1);
+                        continue;
+                    }
+                    const k = s.age / s.life;
+                    s.x += (s.vx + Math.sin(s.age * s.freq + s.phase) * 28) * dt;
+                    s.y += s.vy * dt;
+                    const alpha = (1 - k) * 0.95 * tailAlpha;
+
+                    ctx.fillStyle = s.hot
+                        ? `rgba(255, 224, 130, ${alpha.toFixed(3)})`
+                        : `rgba(255, 112, 32, ${alpha.toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size * (1 - k * 0.4), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+
+                if (progress < 1) {
+                    burnAnimationId = requestAnimationFrame(tick);
+                } else {
+                    burnAnimationId = 0;
+                    closeWelcome();
+                }
+            }
+
+            burnAnimationId = requestAnimationFrame(tick);
+        }
+
+        enterButton.addEventListener("click", () => {
+            if (isBurning) return;
+            isBurning = true;
+            enterButton.disabled = true;
             try {
                 sessionStorage.setItem(welcomeKey, "yes");
             } catch {
                 // O botão funciona mesmo sem gravar a preferência da sessão.
             }
-            welcome.close();
             tryToPlay();
+            burnWelcomeDialog();
+        });
+        welcome.addEventListener("cancel", () => {
+            if (burnAnimationId) {
+                cancelAnimationFrame(burnAnimationId);
+                burnAnimationId = 0;
+            }
         });
         welcome.addEventListener("close", () => {
+            if (burnAnimationId) {
+                cancelAnimationFrame(burnAnimationId);
+                burnAnimationId = 0;
+            }
+            if (stopFireResize) {
+                stopFireResize();
+                stopFireResize = null;
+            }
             welcome.remove();
             if (audio.paused) enablePlaybackFallback();
         }, { once: true });
