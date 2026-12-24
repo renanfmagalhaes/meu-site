@@ -651,7 +651,7 @@
         enterButton.addEventListener("click", () => {
             if (isBurning) return;
             isBurning = true;
-            enterButton.textContent = "Boa escolha";
+            enterButton.textContent = "Não é sobre barcos";
             enterButton.disabled = true;
             try {
                 sessionStorage.setItem(welcomeKey, "yes");
