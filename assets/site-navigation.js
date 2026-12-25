@@ -368,12 +368,9 @@
                 return;
             }
 
-            const diag = Math.hypot(width, height);
+            const maxRadius = Math.hypot(width * 0.5, Math.max(height - 56, 56)) + 50;
             const ignitions = [
-                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.84, maxR: diag * 0.85, r: 0 },
-                { cx: width * 0.12, cy: height * 0.90, start: 0.16, end: 0.86, maxR: diag * 0.78, r: 0 },
-                { cx: width * 0.88, cy: height * 0.86, start: 0.25, end: 0.88, maxR: diag * 0.78, r: 0 },
-                { cx: width * 0.16, cy: height * 0.24, start: 0.34, end: 0.90, maxR: diag * 0.72, r: 0 }
+                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.88, maxR: maxRadius, r: 0 }
             ];
 
             const ringRefs = createBurnOverlay(width, height, ignitions.length);
@@ -515,26 +512,15 @@
                         const ig = ignitions[i];
                         if (ig.r < 3 || ig.r > ig.maxR * 0.94) continue;
 
-                        for (let s = 0; s < 5; s++) {
+                        for (let s = 0; s < 14; s++) {
                             const angle = Math.random() * Math.PI * 2;
                             const px = ig.cx + Math.cos(angle) * ig.r + (Math.random() - 0.5) * 14;
                             const py = ig.cy + Math.sin(angle) * ig.r + (Math.random() - 0.5) * 14;
                             if (px < -10 || px > width + 10 || py < -10 || py > height + 10) continue;
 
-                            let insideAnotherHole = false;
-                            for (let j = 0; j < ignitions.length; j++) {
-                                if (j === i) continue;
-                                const other = ignitions[j];
-                                if (other.r - Math.hypot(px - other.cx, py - other.cy) > 10) {
-                                    insideAnotherHole = true;
-                                    break;
-                                }
-                            }
-                            if (insideAnotherHole) continue;
-
                             const vx = currentRect.left + px;
                             const vy = currentRect.top + py;
-                            spawnFlame(vx, vy, 0.85 + Math.random() * 0.45);
+                            spawnFlame(vx, vy, 0.9 + Math.random() * 0.5);
                             if (Math.random() < 0.65) spawnSpark(vx, vy);
                             if (Math.random() < 0.55) spawnAsh(vx, vy);
                         }
