@@ -265,6 +265,145 @@
         let burnAnimationId = 0;
         let stopFireResize = null;
 
+        function schedulePostBurnAshes() {
+            if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+            setTimeout(() => {
+                const canvas = document.createElement("canvas");
+                canvas.className = "site-welcome-ashes";
+                canvas.setAttribute("aria-hidden", "true");
+                Object.assign(canvas.style, {
+                    position: "fixed",
+                    inset: "0",
+                    width: "100%",
+                    height: "100%",
+                    pointerEvents: "none",
+                    zIndex: "9998"
+                });
+                document.body.append(canvas);
+
+                const ctx = canvas.getContext("2d");
+                if (!ctx) {
+                    canvas.remove();
+                    return;
+                }
+
+                let vw = 0;
+                let vh = 0;
+                function syncSize() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    vw = window.innerWidth;
+                    vh = window.innerHeight;
+                    canvas.width = Math.floor(vw * dpr);
+                    canvas.height = Math.floor(vh * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                syncSize();
+                window.addEventListener("resize", syncSize);
+
+                const palette = [
+                    [224, 214, 198],
+                    [188, 177, 162],
+                    [150, 140, 128],
+                    [204, 192, 176]
+                ];
+
+                const totalFlakes = Math.max(120, Math.min(260, Math.floor((vw * vh) / 7000)));
+                const flakes = Array.from({ length: totalFlakes }, () => {
+                    const sides = 4 + Math.floor(Math.random() * 3);
+                    const stretch = 0.55 + Math.random() * 0.7;
+                    const vertices = Array.from({ length: sides }, (_, idx) => {
+                        const angle = (idx / sides) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
+                        const dist = 0.5 + Math.random() * 0.55;
+                        return { x: Math.cos(angle) * dist, y: Math.sin(angle) * dist * stretch };
+                    });
+                    const color = palette[Math.floor(Math.random() * palette.length)];
+                    return {
+                        x: Math.random() * (vw + 80) - 40,
+                        y: Math.random() * (vh + 80) - 40,
+                        vx: (Math.random() - 0.35) * 26,
+                        vy: 14 + Math.random() * 38,
+                        size: 2.2 + Math.random() * 5.6,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 2.4,
+                        swayFreq: 1.4 + Math.random() * 2.2,
+                        swayPhase: Math.random() * Math.PI * 2,
+                        swayAmp: 12 + Math.random() * 24,
+                        alpha: 0.32 + Math.random() * 0.52,
+                        delay: Math.random() * 0.16,
+                        ember: Math.random() < 0.12,
+                        color,
+                        vertices
+                    };
+                });
+
+                const duration = 4600;
+                const start = performance.now();
+                let last = start;
+
+                function frame(now) {
+                    const elapsed = now - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const dt = Math.min((now - last) / 1000, 0.05);
+                    last = now;
+
+                    ctx.clearRect(0, 0, vw, vh);
+
+                    const fadeOut = progress > 0.64
+                        ? 1 - ((progress - 0.64) / 0.36) * ((progress - 0.64) / 0.36) * (3 - 2 * ((progress - 0.64) / 0.36))
+                        : 1;
+
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        const appearRaw = Math.max(0, Math.min((progress - f.delay) / 0.20, 1));
+                        const appear = appearRaw * appearRaw * (3 - 2 * appearRaw);
+                        const alpha = f.alpha * appear * fadeOut;
+                        if (alpha <= 0.005) continue;
+
+                        const timeSec = elapsed / 1000;
+                        f.x += (f.vx + Math.sin(timeSec * f.swayFreq + f.swayPhase) * f.swayAmp) * dt;
+                        f.y += (f.vy + Math.cos(timeSec * f.swayFreq * 0.7 + f.swayPhase) * 6) * dt;
+                        f.rot += f.vRot * dt;
+
+                        if (f.y > vh + 30) f.y = -25;
+                        if (f.x > vw + 40) f.x = -35;
+                        else if (f.x < -40) f.x = vw + 35;
+
+                        ctx.save();
+                        ctx.translate(f.x, f.y);
+                        ctx.rotate(f.rot);
+                        if (f.ember && progress < 0.38) {
+                            const cool = progress / 0.38;
+                            const r = Math.round(232 + (f.color[0] - 232) * cool);
+                            const g = Math.round(115 + (f.color[1] - 115) * cool);
+                            const b = Math.round(45 + (f.color[2] - 45) * cool);
+                            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+                        } else {
+                            ctx.fillStyle = `rgba(${f.color[0]}, ${f.color[1]}, ${f.color[2]}, ${alpha.toFixed(3)})`;
+                        }
+                        ctx.beginPath();
+                        for (let v = 0; v < f.vertices.length; v++) {
+                            const pt = f.vertices[v];
+                            if (v === 0) ctx.moveTo(pt.x * f.size, pt.y * f.size);
+                            else ctx.lineTo(pt.x * f.size, pt.y * f.size);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    if (progress < 1) {
+                        requestAnimationFrame(frame);
+                    } else {
+                        window.removeEventListener("resize", syncSize);
+                        canvas.remove();
+                    }
+                }
+
+                requestAnimationFrame(frame);
+            }, 350);
+        }
+
         function closeWelcome() {
             if (burnAnimationId) {
                 cancelAnimationFrame(burnAnimationId);
@@ -627,6 +766,7 @@
                 } else {
                     burnAnimationId = 0;
                     closeWelcome();
+                    schedulePostBurnAshes();
                 }
             }
 
