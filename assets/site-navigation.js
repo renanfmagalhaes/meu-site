@@ -370,7 +370,7 @@
 
             const maxRadius = Math.hypot(width * 0.5, Math.max(height - 56, 56)) + 50;
             const ignitions = [
-                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.88, maxR: maxRadius, r: 0 }
+                { cx: width * 0.50, cy: 56, start: 0.00, end: 0.90, maxR: maxRadius, r: 0 }
             ];
 
             const ringRefs = createBurnOverlay(width, height, ignitions.length);
@@ -454,7 +454,7 @@
                 spawnAsh(boatX + (Math.random() - 0.5) * 48, boatY + (Math.random() - 0.5) * 14);
             }
 
-            const totalDuration = 5800;
+            const totalDuration = 9000;
             const startTime = performance.now();
             let lastTime = startTime;
             let backdropFading = false;
@@ -465,9 +465,9 @@
                 const dt = Math.min((now - lastTime) / 1000, 0.05);
                 lastTime = now;
 
-                const burnProgress = Math.min(progress / 0.88, 1);
-                const tailAlpha = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.14) : 1;
-                if (!backdropFading && progress >= 0.74) {
+                const burnProgress = Math.min(progress / 0.92, 1);
+                const tailAlpha = progress > 0.88 ? Math.max(0, 1 - (progress - 0.88) / 0.12) : 1;
+                if (!backdropFading && progress >= 0.80) {
                     backdropFading = true;
                     welcome.classList.add("is-fading-backdrop");
                 }
@@ -476,8 +476,7 @@
                 for (let i = 0; i < ignitions.length; i++) {
                     const ig = ignitions[i];
                     const local = Math.max(0, Math.min((progress - ig.start) / (ig.end - ig.start), 1));
-                    const slowStart = Math.pow(local, 1.25);
-                    const eased = slowStart * slowStart * (3 - 2 * slowStart);
+                    const eased = Math.pow(local, 1.15);
                     ig.r = ig.maxR * eased;
 
                     const refs = ringRefs[i];
@@ -500,19 +499,19 @@
                 }
 
                 // O papel se curva levemente com o calor e escurece antes de sumir por completo.
-                const fadeTail = progress > 0.80 ? Math.max(0, 1 - (progress - 0.80) / 0.10) : 1;
+                const fadeTail = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.09) : 1;
                 paper.style.opacity = fadeTail.toFixed(3);
                 paper.style.transform = `translateY(${(-burnProgress * 10).toFixed(2)}px) scale(${(1 - burnProgress * 0.045).toFixed(4)}) rotate(${(Math.sin(burnProgress * 5) * 0.6).toFixed(2)}deg)`;
                 paper.style.filter = `sepia(${Math.min(0.68, burnProgress * 0.85).toFixed(3)}) brightness(${(1 - burnProgress * 0.2).toFixed(3)}) contrast(${(1 + burnProgress * 0.15).toFixed(3)})`;
 
                 // Emite chamas, faíscas e cinzas apenas nas bordas do papel que ainda está queimando.
-                if (progress < 0.86) {
+                if (progress < 0.90) {
                     const currentRect = paper.getBoundingClientRect();
                     for (let i = 0; i < ignitions.length; i++) {
                         const ig = ignitions[i];
                         if (ig.r < 3 || ig.r > ig.maxR * 0.94) continue;
 
-                        for (let s = 0; s < 14; s++) {
+                        for (let s = 0; s < 10; s++) {
                             const angle = Math.random() * Math.PI * 2;
                             const px = ig.cx + Math.cos(angle) * ig.r + (Math.random() - 0.5) * 14;
                             const py = ig.cy + Math.sin(angle) * ig.r + (Math.random() - 0.5) * 14;
