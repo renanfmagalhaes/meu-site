@@ -337,7 +337,7 @@
                     };
                 });
 
-                const duration = 4600;
+                const duration = 7000;
                 const start = performance.now();
                 let last = start;
 
@@ -349,8 +349,8 @@
 
                     ctx.clearRect(0, 0, vw, vh);
 
-                    const fadeOut = progress > 0.64
-                        ? 1 - ((progress - 0.64) / 0.36) * ((progress - 0.64) / 0.36) * (3 - 2 * ((progress - 0.64) / 0.36))
+                    const fadeOut = progress > 0.70
+                        ? 1 - ((progress - 0.70) / 0.30) * ((progress - 0.70) / 0.30) * (3 - 2 * ((progress - 0.70) / 0.30))
                         : 1;
 
                     for (let i = 0; i < flakes.length; i++) {
