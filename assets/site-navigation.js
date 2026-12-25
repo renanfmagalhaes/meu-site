@@ -264,6 +264,8 @@
         let isBurning = false;
         let burnAnimationId = 0;
         let stopFireResize = null;
+        let postBurnAshesCanvas = null;
+        let stopAshesAnimation = null;
 
         function schedulePostBurnAshes() {
             if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -277,13 +279,15 @@
                 width: "100%",
                 height: "100%",
                 pointerEvents: "none",
-                zIndex: "9998"
+                zIndex: welcome.open ? "3" : "9998"
             });
-            document.body.append(canvas);
+            (welcome.open ? welcome : document.body).append(canvas);
+            postBurnAshesCanvas = canvas;
 
             const ctx = canvas.getContext("2d");
             if (!ctx) {
                 canvas.remove();
+                postBurnAshesCanvas = null;
                 return;
             }
 
@@ -329,8 +333,8 @@
                     swayPhase: Math.random() * Math.PI * 2,
                     swayAmp: 12 + Math.random() * 24,
                     alpha: 0.32 + Math.random() * 0.52,
-                    delay: Math.random() * 0.03,
-                    ember: Math.random() < 0.12,
+                    delay: Math.random() * 0.06,
+                    ember: Math.random() < 0.14,
                     color,
                     vertices
                 };
@@ -339,6 +343,19 @@
             const duration = 8000;
             const start = performance.now();
             let last = start;
+            let ashesRafId = 0;
+
+            function cleanup() {
+                if (ashesRafId) {
+                    cancelAnimationFrame(ashesRafId);
+                    ashesRafId = 0;
+                }
+                window.removeEventListener("resize", syncSize);
+                canvas.remove();
+                if (postBurnAshesCanvas === canvas) postBurnAshesCanvas = null;
+                if (stopAshesAnimation === cleanup) stopAshesAnimation = null;
+            }
+            stopAshesAnimation = cleanup;
 
             function frame(now) {
                 const elapsed = now - start;
@@ -354,7 +371,7 @@
 
                 for (let i = 0; i < flakes.length; i++) {
                     const f = flakes[i];
-                    const appearRaw = Math.max(0, Math.min((progress - f.delay) / 0.06, 1));
+                    const appearRaw = Math.max(0, Math.min((progress - f.delay) / 0.10, 1));
                     const appear = appearRaw * appearRaw * (3 - 2 * appearRaw);
                     const alpha = f.alpha * appear * fadeOut;
                     if (alpha <= 0.005) continue;
@@ -371,8 +388,8 @@
                     ctx.save();
                     ctx.translate(f.x, f.y);
                     ctx.rotate(f.rot);
-                    if (f.ember && progress < 0.32) {
-                        const cool = progress / 0.32;
+                    if (f.ember && progress < 0.35) {
+                        const cool = progress / 0.35;
                         const r = Math.round(232 + (f.color[0] - 232) * cool);
                         const g = Math.round(115 + (f.color[1] - 115) * cool);
                         const b = Math.round(45 + (f.color[2] - 45) * cool);
@@ -392,14 +409,14 @@
                 }
 
                 if (progress < 1) {
-                    requestAnimationFrame(frame);
+                    ashesRafId = requestAnimationFrame(frame);
                 } else {
-                    window.removeEventListener("resize", syncSize);
-                    canvas.remove();
+                    ashesRafId = 0;
+                    cleanup();
                 }
             }
 
-            requestAnimationFrame(frame);
+            ashesRafId = requestAnimationFrame(frame);
         }
 
         function closeWelcome() {
@@ -410,6 +427,10 @@
             if (stopFireResize) {
                 stopFireResize();
                 stopFireResize = null;
+            }
+            if (postBurnAshesCanvas && postBurnAshesCanvas.isConnected) {
+                postBurnAshesCanvas.style.zIndex = "9998";
+                document.body.append(postBurnAshesCanvas);
             }
             if (welcome.open) welcome.close();
         }
@@ -609,7 +630,7 @@
                     backdropFading = true;
                     welcome.classList.add("is-fading-backdrop");
                 }
-                if (!ashesStarted && progress >= 0.92) {
+                if (!ashesStarted && progress >= 0.72) {
                     ashesStarted = true;
                     schedulePostBurnAshes();
                 }
@@ -796,6 +817,9 @@
             if (burnAnimationId) {
                 cancelAnimationFrame(burnAnimationId);
                 burnAnimationId = 0;
+            }
+            if (stopAshesAnimation) {
+                stopAshesAnimation();
             }
         });
         welcome.addEventListener("close", () => {
